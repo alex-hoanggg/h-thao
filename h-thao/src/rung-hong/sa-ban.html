@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sa bàn Rừng Hồng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,300..600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Editorial Luxury, sáng, kiểu brochure bất động sản cao cấp
+   IDEA: sa bàn kiến trúc thật: 304 khối nhà nổi 3D trên nền mặt bằng, mã căn in trên mái
+   PICTURE: WebGL sa bàn chiếm gần hết màn đầu, panel căn nổi kiểu double-bezel
+   COLOUR/TYPE: kem ấm #f6f2ea, xanh rừng #1f4d3a, 5 màu loại căn theo CĐT; Fraunces + Be Vietnam Pro
+   LAYOUT: tiêu đề trái + số liệu phải, sa bàn full, panel nổi bên phải (dưới trên mobile), layout căn bên dưới */
+:root{color-scheme:light;--bg:#f6f2ea;--paper:#fffdf8;--ink:#231d18;--mute:#625a52;--line:rgba(35,29,24,.09);--forest:#1f4d3a;
+--ease:cubic-bezier(.32,.72,0,1);--r:28px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+body.x::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:400;margin:0;line-height:1.02;text-wrap:balance;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;letter-spacing:.04em;background:rgba(31,77,58,.07);color:var(--forest);box-shadow:inset 0 0 0 1px rgba(31,77,58,.12)}
+.shell{background:rgba(35,29,24,.035);padding:6px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line)}
+.core{background:var(--paper);border-radius:calc(var(--r) - 6px);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 24px 60px -30px rgba(60,45,30,.25)}
+.rv{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.rv.in{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}}
+</style>
+<style>
+body[data-part=plan] .loc{display:none}
+body[data-part=map] #sa-ban,body[data-part=map] .stage-wrap,body[data-part=map] .info{display:none}
+body[data-part=map] .loc{padding:0;background:transparent}
+body[data-part=map] .loc-head{display:none}
+body[data-part=map] .loc-in{padding:0}
+body[data-part=map] .mapwrap{border-radius:calc(2rem - 6px)}
+body[data-part=plan] .sec-head{display:none}
+body[data-part=plan] .stage-wrap{padding:0}
+body[data-part=plan] .info{padding:16px 0 0;gap:16px}
+html.embed body{margin:0;padding:0}
+html.embed .stage{height:var(--ph,720px)!important;min-height:440px}
+html.embed .viewer{height:clamp(380px,calc(var(--ph,720px)*.78),680px)}
+.info2{padding-bottom:4px}
+::selection{background:#C8F25E;color:#10291C}
+#stage .labels{transition:opacity .4s ease}#stage.filtered .labels .lab:not(.keep){opacity:.18}
+body[data-part=plan] .info2{display:none}
+#panel .cta .btn{flex:1 1 auto;justify-content:space-between}
+.pv{position:absolute;inset:0;display:grid;place-items:center;padding:56px 16px 70px;transition:opacity .4s ease;pointer-events:none}
+.pv canvas{position:absolute;left:16px;right:16px;top:56px;bottom:70px;width:calc(100% - 32px);height:calc(100% - 126px);object-fit:contain;opacity:.9}
+[hidden]{display:none!important}
+.pv.out{opacity:0}
+.pv.live2d{pointer-events:auto}.pv.live2d canvas{opacity:1}
+#stage.is2d #gl{display:none}
+.zoomc{position:absolute;right:16px;bottom:84px;display:flex;flex-direction:column;gap:6px}
+.hint{position:absolute;left:50%;top:72px;transform:translate(-50%,-6px);padding:8px 14px;border-radius:99px;background:rgba(35,29,24,.86);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.hint.on{opacity:1;transform:translate(-50%,0)}
+#gl{touch-action:pan-y}
+@media(max-width:600px){.zoomc{bottom:auto;top:64px;right:12px}.hint{top:auto;bottom:122px;white-space:normal;text-align:center}}
+.dir{position:absolute;right:18px;top:18px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:99px;background:#C8F25E;color:#10291C;font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 12px 28px -12px rgba(0,0,0,.55);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.dir svg{width:20px;height:20px}.dir:active{transform:scale(.96)}
+@media(hover:hover) and (pointer:fine){.dir:hover{transform:translateY(-2px)}}
+@media(max-width:600px){.dir{right:auto;left:12px;top:12px;min-height:42px;font-size:13.5px}}
+.ty{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nb{margin-left:auto;display:flex;gap:6px}
+.nb button{min-height:36px;padding:0 12px;border:0;border-radius:99px;background:rgba(35,29,24,.06);color:var(--ink);font:600 13px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.nb button:hover{background:rgba(35,29,24,.12)}
+.mini{display:block;width:100%;height:auto;aspect-ratio:64/30;border-radius:14px;margin:12px 0 4px;background:#dfe5d5;box-shadow:inset 0 0 0 1px rgba(35,29,24,.08)}
+#panel .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel .cta .pri{grid-column:1/-1}
+.rlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;background:#C8F25E;color:#10291C;font-weight:700;font-size:14px;text-decoration:none;margin-top:12px}
+.dirs{position:absolute;left:16px;bottom:84px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:rgba(255,253,248,.94);box-shadow:0 0 0 1px rgba(35,29,24,.08),0 8px 20px -10px rgba(35,29,24,.35);z-index:3}
+.dirs .compass{position:static;width:40px;height:40px;margin:0;box-shadow:none;background:transparent;display:block}
+.dirs .compass svg{width:40px;height:40px;transition:none}
+.dirs button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#3a2f28;font:700 13px "Be Vietnam Pro",sans-serif;cursor:pointer;display:grid;place-items:center}
+.dirs button svg{width:18px;height:18px}
+.dirs button[aria-pressed="true"]{background:#1f4d3a;color:#fff}
+@media(max-width:600px){.dirs{left:10px;bottom:124px;gap:2px;padding:3px}.dirs .compass,.dirs .compass svg{width:34px;height:34px}.dirs button{width:32px;height:32px;font-size:12px}}
+body[data-part=map] .dest{position:static;margin:0;border-radius:0 0 26px 26px;background:#0f2118;backdrop-filter:none;box-shadow:none;padding:8px;grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-part=map] .dest button{min-height:84px;padding:12px}
+body[data-part=map] .dest b{font-size:34px}
+.rlink{display:flex;justify-content:center;width:calc(100% - 16px);margin:0 8px 8px;min-height:50px;border-radius:18px;font-size:14.5px}
+.rlink svg{width:20px;height:20px;flex:none}.rlink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-part=map] .mapwrap{background:#0f2118}
+@media(max-width:900px){body[data-part=map] .dest{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){body[data-part=map] .dest{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}body[data-part=map] .dest b{font-size:30px}body[data-part=map] .dest span{font-size:12.5px}}
+</style>
+<script src="i18n.js" defer></script>
+</head>
+<body>
+<script>if(parent!==window)document.documentElement.classList.add("embed");addEventListener("message",e=>{const d=e.data||{};if(d.ph)document.documentElement.style.setProperty("--ph",d.ph+"px")});document.body.dataset.part=new URLSearchParams(location.search).get("part")||"all"</script>
+
+<style>
+.loc{background:#13261b;color:#eef2ea;padding:clamp(72px,9vw,140px) 0}
+.loc-in{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+.loc-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.loc h2{font-size:clamp(40px,5vw,72px);margin-top:16px}
+.loc .pill{background:rgba(255,255,255,.08);color:#d9e6d6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.loc-head p{max-width:40ch;color:#a9bba8;margin:0;font-size:15.5px}
+.mapwrap{position:relative;border-radius:32px;overflow:hidden;background:#173023;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#lmap{display:block;width:100%;height:auto}
+#lmap text{font-family:"Be Vietnam Pro",sans-serif}
+.dest{position:absolute;left:18px;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px;border-radius:26px;background:rgba(10,22,15,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(14px)}
+.dest button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:0;background:transparent;color:inherit;border-radius:20px;padding:12px 14px;transition:background .5s var(--ease)}
+.dest button:hover{background:rgba(255,255,255,.05)}
+.dest button[aria-pressed=true]{background:#eef2ea;color:var(--ink)}
+.dest b{font-family:"Fraunces",serif;font-weight:400;font-size:40px;line-height:1}
+.dest b small{font-family:"Be Vietnam Pro",sans-serif;font-size:12px;margin-left:2px;opacity:.7}
+.dest span{font-size:13.5px;line-height:1.35;opacity:.85}
+.route{fill:none;stroke:#f2b8cf;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 0}
+.src{font-size:12px;color:#8fa38e;margin-top:14px}
+@media(max-width:960px){.dest{position:static;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px;background:rgba(10,22,15,.8)}}
+</style>
+<section class="loc" id="vi-tri">
+  <div class="loc-in">
+    <div class="loc-head rv">
+      <div><span class="pill">Vị trí kết nối</span><h2>Cửa ngõ phía Tây TP.HCM</h2></div>
+      <p>Chọn một điểm đến để xem lộ trình và thời gian di chuyển từ Eco Retreat.</p>
+    </div>
+    <div class="mapwrap rv">
+      
+      <svg id="lmap" viewBox="0 0 1000 720" role="img" aria-label="Bản đồ vị trí Eco Retreat và các tuyến kết nối"></svg>
+      <div class="dest" id="dest" role="group" aria-label="Điểm đến"></div>
+    </div>
+    <p class="src">Bản đồ vẽ lại dạng sơ đồ, không theo tỷ lệ. Thời gian di chuyển theo công bố của đơn vị phân phối, tham khảo.</p>
+  </div>
+</section>
+
+<style>
+.sec-head{max-width:1440px;margin:0 auto;padding:clamp(72px,9vw,140px) clamp(16px,4vw,56px) 28px;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(40px,5vw,72px);margin-top:16px}
+.sec-head p{max-width:42ch;color:var(--mute);margin:0;font-size:15.5px}
+</style>
+<div class="sec-head rv" id="sa-ban"><div><span class="pill">Sa bàn 3D · 304 căn</span><h2>Chọn căn của bạn</h2></div><p>Mã căn và diện tích đất theo bảng phối căn CĐT. Chạm một căn để xem thông tin và layout tương ứng.</p></div>
+
+<style>
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+.stage-shell{border-radius:36px;padding:7px}
+.stage{position:relative;height:min(82vh,860px);min-height:520px;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,#eef0e8,#e2e8dc)}
+#gl{position:absolute;inset:0;touch-action:none}
+#gl canvas{display:block;outline:none}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#stage>.bar,#stage>.chips,#stage>.dirs,#stage>.zoomc,#stage>.peek,#stage .chips{z-index:4}
+.lab{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:99px;background:rgba(255,253,248,.92);box-shadow:0 6px 18px -8px rgba(40,30,20,.35),inset 0 0 0 1px rgba(35,29,24,.08);font:600 12px/1.2 "Be Vietnam Pro",sans-serif;color:var(--ink);white-space:nowrap;transform:translateY(-10px)}
+.lab i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--forest);color:#fff;flex:none}
+.lab i svg{width:16px;height:16px}
+.lab small{display:block;font-weight:500;color:var(--mute);font-size:11px}
+.lab.water i{background:#3f8fa6}.lab.med i{background:#c2464f}.lab.edu i{background:#d08a2e}.lab.spa i{background:#8a5a9e}.lab.bld i{background:#6f675e}
+/* toolbar */
+.bar{position:absolute;left:16px;top:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.seg{display:flex;padding:4px;border-radius:99px;background:rgba(255,253,248,.9);box-shadow:0 8px 24px -14px rgba(40,30,20,.4),inset 0 0 0 1px var(--line)}
+.seg button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:600;color:var(--mute);transition:background .5s var(--ease),color .5s var(--ease)}
+.seg button[aria-pressed=true]{background:var(--forest);color:#fff}
+.search{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:99px;background:rgba(255,253,248,.9);box-shadow:0 8px 24px -14px rgba(40,30,20,.4),inset 0 0 0 1px var(--line)}
+.search svg{width:16px;height:16px;color:var(--mute);flex:none}
+.search input{border:0;background:none;width:150px;font-size:16px;min-height:38px;outline:none}
+.search button{border:0;min-height:38px;padding:0 14px;border-radius:99px;background:rgba(31,77,58,.08);font-size:13px;font-weight:600;color:var(--forest)}
+.icon-btn{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,253,248,.9);box-shadow:0 8px 24px -14px rgba(40,30,20,.4),inset 0 0 0 1px var(--line);transition:transform .5s var(--ease)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:18px;height:18px}
+.compass{position:absolute;left:18px;bottom:88px;width:54px;height:54px;border-radius:50%;background:rgba(255,253,248,.92);box-shadow:0 8px 24px -14px rgba(40,30,20,.4),inset 0 0 0 1px var(--line);display:grid;place-items:center;pointer-events:none}
+.compass svg{width:44px;height:44px;transition:transform .2s linear}
+/* filter chips */
+.chips{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:6px;overflow-x:auto;padding:4px;border-radius:99px;background:rgba(255,253,248,.9);box-shadow:0 8px 24px -14px rgba(40,30,20,.4),inset 0 0 0 1px var(--line);scrollbar-width:none;width:max-content;max-width:calc(100% - 32px)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;border:0;min-height:40px;padding:0 14px;border-radius:99px;background:none;font-size:13.5px;font-weight:600;white-space:nowrap;color:var(--ink);transition:background .5s var(--ease)}
+.chip i{width:10px;height:10px;border-radius:3px}
+.chip small{color:var(--mute);font-weight:500}
+.chip[aria-pressed=true]{background:rgba(31,77,58,.1);box-shadow:inset 0 0 0 1px rgba(31,77,58,.25)}
+.tip{position:absolute;pointer-events:none;padding:7px 12px;border-radius:12px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;opacity:0;transform:translateY(4px);transition:opacity .25s var(--ease),transform .25s var(--ease);white-space:nowrap}
+.tip span{color:#cfc6ba;font-weight:500}
+.tip.on{opacity:1;transform:none}
+.pin{display:flex;flex-direction:column;align-items:center;transform:translateY(-14px);pointer-events:none}
+.pin b{padding:6px 12px;border-radius:99px;background:var(--forest);color:#fff;font:700 13px/1 "Be Vietnam Pro",sans-serif;box-shadow:0 10px 24px -10px rgba(31,77,58,.7);white-space:nowrap}
+.pin i{width:2px;height:16px;background:var(--forest)}
+@media(max-width:600px){.search input{width:92px}.lab small{display:none}.lab{font-size:11px;padding:4px 9px 4px 4px}.lab i{width:22px;height:22px}.stage{min-height:480px;height:72vh}.compass{bottom:80px}}
+.jump{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:99px;background:var(--forest);color:#fff;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(31,77,58,.7)}
+.jump[hidden]{display:none}.jump .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15)}.jump svg{width:14px;height:14px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+</style>
+<section class="wrap rv stage-wrap">
+  <div class="stage-shell shell">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">Đang dựng sa bàn 3D…</div>
+      <div id="gl"></div>
+      <div class="labels" id="labels"></div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Chế độ xem">
+          <button id="b3" aria-pressed="true">3D</button><button id="b2" aria-pressed="false">2D</button>
+        </div>
+        <form class="search" id="find" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="q" list="codes" placeholder="Mã căn, vd. TN-54" autocomplete="off" aria-label="Tìm mã căn">
+          <datalist id="codes"></datalist>
+          <button type="submit">Tìm</button>
+        </form>
+        <button class="icon-btn" id="home" aria-label="Về góc nhìn ban đầu" title="Về góc nhìn ban đầu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="dirs" id="dirs" role="group" aria-label="Nhìn từ hướng">
+        <div class="compass" aria-hidden="true"><svg viewBox="-22 -22 44 44" id="cmp"><circle r="20" fill="#fff" stroke="#d9d2c6" stroke-width=".8"/><path d="M0-15 4 0 0 15-4 0Z" fill="#e7e1d6"/><path d="M0-15 4 0H-4Z" fill="#1f4d3a"/><text y="-8.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff" font-family="Be Vietnam Pro">B</text></svg></div>
+        <button type="button" data-d="B" aria-pressed="false" aria-label="Nhìn từ phía Bắc">B</button><button type="button" data-d="D" aria-pressed="false" aria-label="Nhìn từ phía Đông">Đ</button><button type="button" data-d="N" aria-pressed="false" aria-label="Nhìn từ phía Nam">N</button><button type="button" data-d="T" aria-pressed="false" aria-label="Nhìn từ phía Tây">T</button>
+        <button type="button" id="auto" aria-pressed="false" aria-label="Tự xoay quanh dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+      </div>
+      <div class="zoomc"><button class="icon-btn" id="zin" type="button" aria-label="Phóng to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button><button class="icon-btn" id="zout" type="button" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 12h12"/></svg></button></div>
+      <div class="hint" id="hint" role="status" aria-live="polite"></div>
+      <div class="chips" id="chips" role="group" aria-label="Lọc loại căn"></div>
+      <div class="tip" id="tip"></div>
+      <a class="jump" id="jump" href="#detail" hidden></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.info{max-width:1440px;margin:0 auto;padding:clamp(28px,4vw,56px) clamp(16px,4vw,56px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px}
+.card .core{padding:clamp(22px,2.6vw,34px)}
+.ty{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ty i{width:12px;height:12px;border-radius:4px}
+.code{font-family:"Fraunces",serif;font-size:clamp(56px,6vw,84px);line-height:.95;margin:14px 0 4px}
+.code small{font-family:"Be Vietnam Pro",sans-serif;font-size:15px;color:var(--mute);margin-left:10px;font-weight:500}
+.where{color:var(--mute);font-size:15px;margin:0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:22px}
+.facts div{padding:14px 16px;border-radius:18px;background:#f7f3ec;box-shadow:inset 0 0 0 1px var(--line)}
+.facts span{display:block;font-size:12.5px;color:var(--mute)}
+.facts b{font-size:17px;font-weight:600}
+.blurb{margin:20px 0 0;color:#4a423a;font-size:15.5px}
+.offer{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px}
+.offer span{padding:8px 14px;border-radius:99px;background:rgba(31,77,58,.07);color:var(--forest);font-size:13.5px;font-weight:600}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:6px 6px 6px 22px;border-radius:99px;text-decoration:none;font-weight:600;font-size:15px;transition:transform .5s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:transform .5s var(--ease)}
+.btn:hover .ic{transform:translate(2px,-1px) scale(1.05)}
+.btn.pri{background:var(--forest);color:#fff}.btn.pri .ic{background:rgba(255,255,255,.14)}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.sec .ic{background:rgba(35,29,24,.06)}
+.btn svg{width:16px;height:16px}
+.fine{font-size:12.5px;color:var(--mute);margin:16px 0 0}
+.legend .core{padding:clamp(22px,2.6vw,34px)}
+.legend h2{font-size:clamp(30px,3vw,40px);margin-top:14px}
+.types{margin-top:18px;display:grid;gap:6px}
+.types button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;border:0;background:#f7f3ec;border-radius:18px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.types button:hover{transform:translateX(3px)}
+.types button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--forest)}
+.types i{width:14px;height:14px;border-radius:4px}
+.types b{display:block;font-size:15px}
+.types span{font-size:13px;color:var(--mute)}
+.types em{font-style:normal;font-family:"Fraunces",serif;font-size:28px;color:var(--forest)}
+.key{display:flex;gap:18px;margin-top:14px;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.key i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:960px){.info{grid-template-columns:1fr}}
+.info{align-items:stretch}
+.info>.shell{display:flex}.info>.shell>.core{flex:1;min-width:0}
+</style>
+<section class="info" id="detail">
+  <div class="card shell rv"><div class="core" id="panel" aria-live="polite"></div></div>
+  <div class="layc shell rv"><div class="core">
+    <div class="lay-top"><div><span class="pill" id="layTag">Layout căn</span><h2 id="layTitle">Layout căn</h2></div>
+      <button class="icon-btn" id="full" aria-label="Xem layout toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <p class="match" id="layMatch"></p><div class="tabs" id="tabs" role="tablist" aria-label="Mẫu thiết kế"></div>
+    <div class="viewer" id="viewer">
+      <button class="nav prev" id="vPrev" aria-label="Bản vẽ trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="nav next" id="vNext" aria-label="Bản vẽ sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button>
+      <span class="vname" id="vName"></span>
+    </div>
+    <div class="strip" id="strip" role="tablist" aria-label="Bản vẽ"></div>
+    <p class="cap" id="cap"></p>
+  </div></div>
+</section>
+<section class="info info2">
+  <div class="legend shell rv" style="grid-column:1/-1"><div class="core">
+    <span class="pill">Cơ cấu sản phẩm</span>
+    <h2>5 dòng nhà, một lõi lễ hội</h2>
+    <div class="types" id="types"></div>
+    <div class="key"><span><i style="background:#f4b3cf"></i>Căn điển hình</span><span><i style="background:#df6a9d"></i>Căn góc / đầu dãy</span></div>
+  </div></div>
+</section>
+
+<style>
+@media(min-width:961px){.info{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr)}}
+.info2{padding-top:32px}
+.info2 .types{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+@media(min-width:1280px){.info2 .types{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#panel{display:flex;flex-direction:column}#panel .cta{margin-top:auto;padding-top:24px}
+.layc .core{padding:clamp(18px,2.2vw,28px);display:flex;flex-direction:column;gap:14px;height:100%}
+.match{margin:-4px 0 0;font-size:14px;color:var(--mute)}.match b{color:var(--ink);font-weight:600}
+.lay-top{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.layc h2{font-size:clamp(30px,3vw,42px);margin-top:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;border-radius:99px;background:rgba(35,29,24,.04);box-shadow:inset 0 0 0 1px var(--line);width:max-content;max-width:100%;scrollbar-width:none}
+.tabs:empty{display:none}
+.tabs button{flex:none;border:0;background:none;min-height:40px;padding:0 16px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--mute);transition:background .5s var(--ease),color .5s var(--ease)}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 4px 14px -6px rgba(40,30,20,.3)}
+.viewer{position:relative;border-radius:20px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line);height:clamp(380px,62vh,680px);cursor:zoom-in}
+.viewer .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,253,248,.92);box-shadow:0 6px 18px -8px rgba(40,30,20,.4),inset 0 0 0 1px var(--line);transition:transform .5s var(--ease)}
+.viewer .nav:active{transform:translateY(-50%) scale(.94)}.viewer .nav svg{width:18px;height:18px}.viewer .prev{left:12px}.viewer .next{right:12px}
+.vname{position:absolute;left:14px;top:14px;z-index:2;padding:6px 12px;border-radius:99px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.strip button{flex:none;scroll-snap-align:start;width:92px;border:0;background:#fff;border-radius:14px;padding:6px 6px 8px;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);transition:box-shadow .4s var(--ease),transform .4s var(--ease)}
+.strip button:hover{transform:translateY(-2px)}
+.strip button[aria-selected=true]{box-shadow:inset 0 0 0 2px var(--forest);color:var(--ink)}
+.strip img{width:80px;height:64px;object-fit:contain;display:block}
+.viewer img.main{width:100%;height:100%;object-fit:contain;display:block;padding:44px 64px 16px;transition:opacity .45s var(--ease),transform .7s var(--ease)}
+@media(max-width:600px){.viewer img.main{padding:44px 8px 12px}.viewer .nav{top:auto;bottom:10px;transform:none}.viewer .nav:active{transform:scale(.94)}}
+.viewer img.main.ld{opacity:0;transform:scale(.985)}
+.cap{font-size:12.5px;color:var(--mute);margin:0}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(246,242,234,.97);display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lb-bar{display:flex;align-items:center;gap:14px;padding:12px clamp(12px,3vw,32px)}
+.lb-bar b{font-family:"Fraunces",serif;font-weight:400;font-size:26px}
+.lb-bar span{color:var(--mute);font-size:13px;flex:1}
+.lb-body{flex:1;overflow:auto;padding:0 clamp(12px,3vw,32px) 24px;cursor:zoom-in}
+.lb-body img{display:block;max-width:100%;max-height:calc(100dvh - 110px);margin:0 auto;background:#fff;border-radius:16px}
+.lb-body.z{cursor:zoom-out}.lb-body.z img{max-width:none;max-height:none;width:var(--zw)}
+@media(max-width:600px){.lb-bar span{display:none}}
+</style>
+
+
+
+<script>
+{
+/* ---------- loại căn ---------- */
+const T={
+ tt:{n:"Nhà phố Trung tâm",a:"#f4b3cf",b:"#df6a9d",cnt:151,size:"7,2 × 18 m",floor:"284,9 m²",fl:"3 tầng + tum",h:10.8,price:"từ 9,9 tỷ",gift:"150 triệu",
+  d:"Bao quanh khối căn hộ trên 2 trục Đại lộ Quảng Trường và Đại lộ Hồ Thiên Nga, kề Forest Onsen. Thuận tiện kinh doanh thương mại.",
+  lay:[["Shophouse 7,5 × 20 m","shophouse1",150]]},
+ dl:{n:"Nhà phố Đại lộ",a:"#f8c796",b:"#ea8c3a",cnt:34,size:"11,2 × 20 m",floor:"294,9 m²",fl:"3 tầng + tum · ~14,4 m",h:12.4,price:"liên hệ",gift:"200 triệu",
+  d:"Shophouse mặt Đại lộ Quảng Trường 40 m. Tầng 1 lệch cốt, tối ưu vừa ở vừa kinh doanh.",
+  lay:[["Shophouse 7,5 × 20 m","shophouse1",150],["Shophouse 6 × 30 m","shophouse2",180]]},
+ qt:{n:"Biệt thự Quảng trường",a:"#cbbdf5",b:"#8c70e0",cnt:19,size:"12 × 20 m · 9,5 × 20 m",floor:"310,4 – 312,3 m²",fl:"3 tầng + tum · ~12,5 m",h:11.2,price:"liên hệ",gift:"300 triệu",
+  d:"Đơn lập và song lập ôm cung Đại lộ Quảng Trường, nhìn thẳng Quảng trường Lễ hội 16.700 m².",
+  lay:[["Biệt thự đơn lập 12 × 20 m","shopvilla-don-lap-1",240],["Biệt thự đơn lập 15 × 20 m","shopvilla-don-lap-2",300],["Biệt thự song lập 9,5 × 20 m","shopvilla-song-lap",190]]},
+ bp:{n:"Biệt thự phố",a:"#c2e2b0",b:"#76b65a",cnt:48,size:"9 × 13,5 m",floor:"222,1 m²",fl:"3 tầng + tum",h:10.8,price:"từ 7,5 tỷ",gift:"100 triệu",
+  d:"Hai dãy giữa đường Hoa Hồng 1 và Hoa Hồng 3, cạnh Trường mầm non Hoa Hồng và Phòng khám gia đình.",
+  lay:[["Biệt thự phố 6,5 × 20 m · căn giữa","townvilla1",130],["Biệt thự phố 6,5 × 20 m · căn góc 2 mặt tiền","townvilla2",130]],pick:o=>o.corner?1:0},
+ pv:{n:"Nhà phố Vườn",a:"#a3e0cd",b:"#39ad8b",cnt:52,size:"6 × 14,5 m",floor:"190,6 m²",fl:"3 tầng + tum · ~12,5 m",h:10.8,price:"từ 5,65 tỷ",gift:"50 triệu",
+  d:"Dọc đường Quảng Trường 1, 2. Sân trước và sân sau xanh, đón gió và ánh sáng tự nhiên.",
+  lay:[["Nhà phố 6 × 20 m","townhouse",120]]}
+};
+const ORDER=["tt","dl","qt","bp","pv"];
+
+/* ---------- dữ liệu phối căn (mã:diện tích đất m², mặc định theo dãy) ---------- */
+const lots=[];
+const parse=(pre,s,def)=>s.split(" ").map(x=>{const[c,a]=x.split(":");return[pre+c,a?+a:def]});
+function push(t,row,code,area,poly,corner){lots.push({t,row,code,area,poly,corner,cx:poly.reduce((s,p)=>s+p[0],0)/4,cy:poly.reduce((s,p)=>s+p[1],0)/4})}
+function rows(t,row,pre,def,y0,y1,segs,vert){
+ for(const[a0,a1,s]of segs){const L=parse(pre,s,def),tot=L.reduce((s,l)=>s+l[1],0);let p=a0;
+  L.forEach(([c,ar],i)=>{const q=p+(a1-a0)*ar/tot;
+   push(t,row,c,ar,vert?[[y0,p],[y1,p],[y1,q],[y0,q]]:[[p,y0],[q,y0],[q,y1],[p,y1]],i===0||i===L.length-1);p=q})}
+}
+function along(t,row,pre,def,start,ang,dep,segs){
+ const u=[Math.cos(ang),Math.sin(ang)],n=[-u[1],u[0]],P=(s,v)=>[start[0]+u[0]*s+n[0]*v,start[1]+u[1]*s+n[1]*v];
+ for(const[a0,a1,s]of segs){const L=parse(pre,s,def),tot=L.reduce((s,l)=>s+l[1],0);let p=a0;
+  L.forEach(([c,ar],i)=>{const q=p+(a1-a0)*ar/tot;push(t,row,c,ar,[P(p,-dep/2),P(q,-dep/2),P(q,dep/2),P(p,dep/2)],i===0||i===L.length-1);p=q})}
+}
+function arc(t,row,pre,def,P0,P1,P2,dep,segs){
+ const B=k=>[0,1].map(j=>(1-k)**2*P0[j]+2*(1-k)*k*P1[j]+k*k*P2[j]);
+ const pts=[],acc=[0];for(let k=0;k<=400;k++){pts.push(B(k/400));if(k)acc.push(acc[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]))}
+ const tot=acc[400],at=f=>{const s=f*tot;let k=acc.findIndex(v=>v>=s);if(k<1)k=Math.max(k,1);const p=pts[k],q=pts[k-1],l=Math.hypot(p[0]-q[0],p[1]-q[1]);return[p,[-(p[1]-q[1])/l,(p[0]-q[0])/l]]};
+ for(const[f0,f1,s]of segs){const L=parse(pre,s,def),sum=L.reduce((s,l)=>s+l[1],0);let f=f0;
+  L.forEach(([c,ar],i)=>{const g=f+(f1-f0)*ar/sum,[a,na]=at(Math.max(f,.0015)),[b,nb]=at(g);
+   push(t,row,c,ar,[a,b,[b[0]+nb[0]*dep,b[1]+nb[1]*dep],[a[0]+na[0]*dep,a[1]+na[1]*dep]],i===0||i===L.length-1);f=g})}
+}
+/* Nhà phố Trung tâm · 151 */
+rows("tt","Mặt Đại lộ Hồ Thiên Nga","TN-",144,227,244,[[271,310,"40:179.4 42 46A 46 48 50:192"],[314,354,"52:192 54 56 58 60 62:179.6"],[367,407,"64:179.4 66 68 70 72 76A:192"],[409.3,449.7,"76:192 80A 80 82 84 86:179.6"],[461.8,489.7,"88:170.8 90 92 94:184"],[494,521.3,"96:184 98 100 102:184"]]);
+rows("tt","Mặt đường Hồ Thiên Nga 3","TN3-",129.6,244,261,[[271,310,"01:164.8 03 05 09A 09 11:172.8"],[314,354,"15A:172.8 15 19A 19 21 23:164.9"],[367,407,"25:164.8 27 29 31 33 35:172.8"],[409.3,449.7,"37:172.8 39 41 43 45 47:164.9"],[461.8,489.7,"51A:157 51 55A 55:165.6"],[494,521.3,"57:165.6 59 61 63:165.6"]]);
+rows("tt","Mặt đường Hồ Thiên Nga 5","TN5-",144,524.8,541.9,[[227,258.3,"02:171.5 06A 06 08 10:171.5"],[275.2,308.4,"12:180 16A 16 18 20:180"],[312.9,351.4,"22:180 24 26 28 30 32:167.5"]],1);
+rows("tt","Mặt Đại lộ Quảng Trường","QT-",144,338.9,353,[[273.8,286.3,"95:207.5 97:180"],[294.2,345.2,"99:172 101 103 105 109A 109 111 115A:164"],[363,396.6,"115:181 119A 119 121 123:181"],[413.3,452.3,"125:172 127 129 131 133 135:172"],[466.2,516.8,"137:164 139 141 143 145 147 151A 151:172"]]);
+rows("tt","Mặt đường nội khối, cạnh Hoa Hồng 2","HH2-",144,270,285,[[278,322.6,"01:180 03 05 09A 09 11 15A:180"]],1);
+rows("tt","Mặt Quảng trường Lễ hội · đường Hoa Hồng 2","HH2-",144,239,256.6,[[226.5,267.4,"02:175.2 06A 06 08 10 12:180"],[274.1,313.8,"16A:180 16 18 20 22 24:180"]],1);
+along("tt","Mặt đường Hoa Hồng 6 · view Quảng trường Lễ hội","HH6-",144,[187.7,215.3],Math.atan2(.815,-.579),17,[[0,39.5,"01:183.1 03 05 09A 09 11:180"],[45,82.3,"15A:180 15 19A 19 21 23:180"]]);
+along("tt","Góc Đại lộ Quảng Trường · Hoa Hồng 6","QT-",144,[113.5,306.3],25.9*Math.PI/180,19,[[0,35,"73:167.5 75 79A 79 81:180.1"]]);
+rows("tt","Mặt Đại lộ Quảng Trường","QT-",144,338.4,355.8,[[214,255.6,"83:180.1 85 87 89 91 93:167.5"]]);
+/* Nhà phố Đại lộ · 34 */
+rows("dl","Mặt Đại lộ Quảng Trường 40 m","QT-",144,388.2,405.6,[[269.1,292.6,"116A:223.5 116 118 120:223.5"],[310.8,354.6,"122:179.5 124 126 128 130 132:183.5"],[363.8,406.9,"134:183.5 136 138 140 142 146A:180"],[409.9,450.8,"146:180 148 150 152 154 156:183.5"],[463.4,504.4,"158:203.5 160 162 164 166 168:180"],[508.3,549.2,"170:180 172 176A 176 180A 180:203.5"]]);
+/* Biệt thự Quảng trường · 19 */
+arc("qt","Cung Đại lộ Quảng Trường · view Quảng trường Lễ hội","QT-",197,[78,342],[162,388.5],[258,389],16.5,[[0,.41,"76:314.9 80A 80 82 84 86 88 90:320.6"],[.455,1,"92:277 94 96 98 100 102:248.9 106A 106:194.4 108:190 110:190 112:255.9"]]);
+/* Biệt thự phố · 48 */
+const BPX=[[30.4,80.3],[84.9,135.5],[149.2,199.4],[205.8,254.3]];
+rows("bp","Mặt đường Hoa Hồng 1","HH1-",122.4,418.2,430,["42:155.2 46A 46 48 50 52:163.2","54:163.2 56 58 60 62 64:155.2","66:157.6 68:124.2 70:124.2 72:124.2 76A:124.2 76:165.6","80A:165.6 80:124.2 82:124.2 84:124.2 86:124.2 88:157.6"].map((s,i)=>[...BPX[i],s]));
+rows("bp","Mặt đường Hoa Hồng 3","HH3-",122.4,430,441.6,["25:155.2 27 29 31 33 35:163.2","37:163.2 39 41 43 45 47:155.2","51A:157.6 51:124.2 55A:124.2 55:124.2 57:124.2 59:165.6","61:165.6 63:124.2 65:124.2 67:124.2 69:124.2 71:157.6"].map((s,i)=>[...BPX[i],s]));
+/* Nhà phố Vườn · 52 */
+rows("pv","Mặt đường Quảng Trường 1","QT1-",87,416.5,429,[[312.3,353.5,"02:134.5 06A:90 06:90 08:90 10:90 12:90 16A:134.5"],[366,404.7,"16:100.8 18 20 22 24 26 28:108.8"],[406.4,449.3,"30:108.8 32 34 36 38 40 42 46A:100.8"],[463.3,506,"46:100 48:81 50:81 52:81 54:81 56:81 58:81 60:101.3"],[509,549.8,"62:101.3 64:81 66:81 68:81 70:81 72:81 76A:113.5"]]);
+rows("pv","Mặt đường Quảng Trường 2","QT2-",87,429,441.5,[[312.3,353.5,"01:121.4 03:81.7 05:81.7 09A:81.7 09:81.7 11:81.7 15A:121.4"],[406.4,449.3,"15:108.8 19A 19 21 23 25 27 29:100.8"]]);
+
+/* ---------- panel + chips ---------- */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("vi-VN",{maximumFractionDigits:1});
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+let cur=null,flt=null;
+function panel(o){window.__cur0=o;const t=T[o.t],i=lots.indexOf(o),pv=lots[i-1],nx=lots[i+1],same=n=>n&&n.row===o.row;
+ $("#panel").innerHTML=`
+ <div class="ty"><span class="pill"><i style="width:10px;height:10px;border-radius:3px;background:${t.b}"></i>${t.n}</span>${o.corner?'<span class="pill" style="background:rgba(35,29,24,.05);color:var(--ink)">Căn góc / đầu dãy</span>':""}
+  <span class="nb">${same(pv)?`<button type="button" data-goto="${pv.code}" aria-label="Căn trước ${pv.code}">‹ ${esc(pv.code)}</button>`:""}${same(nx)?`<button type="button" data-goto="${nx.code}" aria-label="Căn sau ${nx.code}">${esc(nx.code)} ›</button>`:""}</span></div>
+ <h3 class="code">${esc(o.code)}<small>${fmt(o.area)} m² đất</small></h3>
+ <p class="where">${esc(o.row)}</p>
+ <canvas class="mini" id="mini" width="640" height="300" role="img" aria-label="Vị trí căn ${esc(o.code)} trên mặt bằng"></canvas>
+ <div class="facts"><div><span>Kích thước điển hình</span><b>${t.size}</b></div><div><span>Tổng DT sàn (điển hình)</span><b>${t.floor}</b></div>
+ <div><span>Số tầng</span><b>${t.fl}</b></div><div><span>Giá dự kiến dòng sản phẩm</span><b>${t.price}</b></div></div>
+ <p class="blurb">${t.d}</p>
+ <div class="cta"><a class="btn pri" href="https://zalo.me/0949666641" target="_blank" rel="noopener">Nhắn Zalo về căn ${esc(o.code)}<span class="ic">${arrow}</span></a><button class="btn sec" type="button" data-share-unit="${o.code}">Chia sẻ căn này<span class="ic">${arrow}</span></button><button class="btn sec" type="button" data-calc="${o.t}">Tính giá &amp; quà<span class="ic">${arrow}</span></button></div>
+ <p class="fine">Giá dự kiến theo dòng sản phẩm, chưa phải bảng giá chính thức.</p>`;mini(o)}
+/* crop of the plan around the unit, so its position reads even when the 3D view is elsewhere */
+function mini(o){const c=document.getElementById("mini");if(!c||!cv.width)return;const x=c.getContext("2d"),sw=110,sh=sw*c.height/c.width;
+ let sx=o.cx-sw/2,sy=o.cy-sh/2;sx=Math.max(X0,Math.min(X0+W-sw,sx));sy=Math.max(Y0,Math.min(Y0+H-sh,sy));
+ x.clearRect(0,0,c.width,c.height);x.drawImage(cv,(sx-X0)*PX,(sy-Y0)*PX,sw*PX,sh*PX,0,0,c.width,c.height);
+ const k=c.width/sw;x.beginPath();o.poly.forEach((p,j)=>{const X=(p[0]-sx)*k,Y=(p[1]-sy)*k;j?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();
+ x.fillStyle="rgba(31,77,58,.85)";x.fill();x.lineWidth=4;x.strokeStyle="#C8F25E";x.stroke();
+ x.font='700 22px "Be Vietnam Pro",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";x.fillText(o.code,(o.cx-sx)*k,(o.cy-sy)*k)}
+$("#chips").innerHTML=`<button class="chip" aria-pressed="true" data-k="">Tất cả <small>304</small></button>`+ORDER.map(k=>`<button class="chip" aria-pressed="false" data-k="${k}"><i style="background:${T[k].b}"></i>${T[k].n} <small>${T[k].cnt}</small></button>`).join("");
+$("#types").innerHTML=ORDER.map(k=>{const t=T[k];return`<button data-k="${k}" aria-pressed="false"><i style="background:${t.b}"></i><span><b>${t.n}</b><span>${t.size} · ${t.price} · quà ${t.gift}</span></span><em>${t.cnt}</em></button>`}).join("");
+$("#codes").innerHTML=lots.map(o=>`<option value="${o.code}">`).join("");
+
+/* ---------- layout viewer ---------- */
+const VIEWS={"shophouse1":[["Tầng 1","v/shophouse1--01-tang-1.jpg",505,1067],["Tầng 2","v/shophouse1--02-tang-2.jpg",507,1067],["Tầng 3","v/shophouse1--03-tang-3.jpg",503,1065],["Tầng tum","v/shophouse1--04-tang-tum.jpg",503,1065],["Mặt trước","v/shophouse1--05-mat-truoc.jpg",799,799],["Mặt sau","v/shophouse1--06-mat-sau.jpg",799,799],["Mặt cắt ngang","v/shophouse1--07-mat-cat-ngang.jpg",2058,821]],"shophouse2":[["Tầng 1","v/shophouse2--01-tang-1.jpg",374,1194],["Tầng 2","v/shophouse2--02-tang-2.jpg",376,1194],["Tầng 3","v/shophouse2--03-tang-3.jpg",387,1194],["Mặt trước","v/shophouse2--04-mat-truoc.jpg",830,799],["Mặt sau","v/shophouse2--05-mat-sau.jpg",855,801],["Mặt cắt ngang","v/shophouse2--06-mat-cat-ngang.jpg",2516,846]],"shopvilla-don-lap-1":[["Tầng 1","v/shopvilla-don-lap-1--01-tang-1.jpg",522,786],["Tầng 2","v/shopvilla-don-lap-1--02-tang-2.jpg",501,784],["Tầng 3","v/shopvilla-don-lap-1--03-tang-3.jpg",505,778],["Tầng tum","v/shopvilla-don-lap-1--04-tang-tum.jpg",499,778],["Mặt trước","v/shopvilla-don-lap-1--05-mat-truoc.jpg",819,711],["Mặt sau","v/shopvilla-don-lap-1--06-mat-sau.jpg",809,711],["Mặt cắt ngang","v/shopvilla-don-lap-1--07-mat-cat-ngang.jpg",1557,711],["Mặt bên 1","v/shopvilla-don-lap-1--08-mat-ben-1.jpg",1647,721],["Mặt bên 2","v/shopvilla-don-lap-1--09-mat-ben-2.jpg",1582,721]],"shopvilla-don-lap-2":[["Tầng 1","v/shopvilla-don-lap-2--01-tang-1.jpg",553,803],["Tầng 2","v/shopvilla-don-lap-2--02-tang-2.jpg",553,803],["Tầng 3","v/shopvilla-don-lap-2--03-tang-3.jpg",553,803],["Tầng tum","v/shopvilla-don-lap-2--04-tang-tum.jpg",553,803],["Mặt trước","v/shopvilla-don-lap-2--05-mat-truoc.jpg",788,665],["Mặt sau","v/shopvilla-don-lap-2--06-mat-sau.jpg",821,713],["Mặt cắt ngang","v/shopvilla-don-lap-2--07-mat-cat-ngang.jpg",1428,713],["Mặt bên 1","v/shopvilla-don-lap-2--08-mat-ben-1.jpg",1551,720],["Mặt bên 2","v/shopvilla-don-lap-2--09-mat-ben-2.jpg",1505,715]],"shopvilla-song-lap":[["Tầng 1","v/shopvilla-song-lap--01-tang-1.jpg",428,803],["Tầng 2","v/shopvilla-song-lap--02-tang-2.jpg",433,805],["Tầng 3","v/shopvilla-song-lap--03-tang-3.jpg",426,805],["Tầng tum","v/shopvilla-song-lap--04-tang-tum.jpg",426,805],["Mặt trước","v/shopvilla-song-lap--05-mat-truoc.jpg",811,726],["Mặt cắt ngang","v/shopvilla-song-lap--06-mat-cat-ngang.jpg",1832,713],["Mặt sau","v/shopvilla-song-lap--07-mat-sau.jpg",771,715],["Mặt bên","v/shopvilla-song-lap--08-mat-ben.jpg",1896,701]],"townhouse":[["Tầng 1","v/townhouse--01-tang-1.jpg",408,938],["Tầng 2","v/townhouse--02-tang-2.jpg",414,934],["Tầng 3","v/townhouse--03-tang-3.jpg",414,936],["Tầng tum","v/townhouse--04-tang-tum.jpg",414,936],["Tầng mái","v/townhouse--05-tang-mai.jpg",416,936],["Mặt trước","v/townhouse--06-mat-truoc.jpg",799,863],["Mặt sau","v/townhouse--07-mat-sau.jpg",728,853],["Mặt cắt ngang","v/townhouse--08-mat-cat-ngang.jpg",1898,882]],"townvilla1":[["Tầng 1","v/townvilla1--01-tang-1.jpg",474,1102],["Tầng 2","v/townvilla1--02-tang-2.jpg",474,1102],["Tầng 3","v/townvilla1--03-tang-3.jpg",474,1104],["Tầng tum","v/townvilla1--04-tang-tum.jpg",476,1102],["Mặt trước","v/townvilla1--05-mat-truoc.jpg",703,763],["Mặt sau","v/townvilla1--06-mat-sau.jpg",649,763],["Mặt cắt ngang","v/townvilla1--07-mat-cat-ngang.jpg",2148,807]],"townvilla2":[["Tầng 1","v/townvilla2--01-tang-1.jpg",441,1056],["Tầng 2","v/townvilla2--02-tang-2.jpg",439,1052],["Tầng 3","v/townvilla2--03-tang-3.jpg",441,1054],["Tầng tum","v/townvilla2--04-tang-tum.jpg",447,1054],["Mặt trước","v/townvilla2--05-mat-truoc.jpg",688,713],["Mặt sau","v/townvilla2--06-mat-sau.jpg",755,699],["Mặt cắt ngang","v/townvilla2--07-mat-cat-ngang.jpg",2198,769]]};
+let lk=null,li=0,vj=0;
+function setLay(k,o){const t=T[k];let i=0;
+ if(o){if(t.pick)i=t.pick(o);else{let d=1e9;t.lay.forEach((l,j)=>{const x=Math.abs(l[2]-o.area);if(x<d){d=x;i=j}})}}
+ lk=k;$("#layTitle").textContent=t.n;$("#tabs").innerHTML="";
+ $("#layTag").textContent=o?("Layout căn "+o.code+" · "+fmt(o.area)+" m²"):(t.cnt+" căn · "+t.size);
+ $("#layMatch").innerHTML=`Mẫu thiết kế áp dụng: <b>${t.lay[i][0]}</b>${o?` · phù hợp lô ${fmt(o.area)} m²`:""}`;
+ showVar(i)}
+function showVar(i){li=i;const l=T[lk].lay[i],vs=VIEWS[l[1]];$("#tabs").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));
+ $("#strip").innerHTML=vs.map((v,j)=>`<button role="tab" data-j="${j}"><img src="img/${v[1]}" alt="" loading="lazy" decoding="async">${v[0]}</button>`).join("");
+ showView(0)}
+function showView(j){const l=T[lk].lay[li],vs=VIEWS[l[1]];vj=(j+vs.length)%vs.length;const v=vs[vj],box=$("#viewer");
+ {const st=$("#strip");st.querySelectorAll("button").forEach((b,n)=>{b.setAttribute("aria-selected",n===vj);if(n===vj){const L=b.offsetLeft-st.offsetLeft,R=L+b.offsetWidth;if(L<st.scrollLeft||R>st.scrollLeft+st.clientWidth)st.scrollTo({left:L-12,behavior:"smooth"})}})}
+ let im=box.querySelector("img.main");if(!im){im=new Image();im.className="main";im.decoding="async";box.appendChild(im)}
+ im.classList.add("ld");im.alt=T[lk].n+" · "+l[0]+" · "+v[0];im.onload=()=>im.classList.remove("ld");im.src="img/"+v[1];
+ $("#vName").textContent=v[0]+" · "+(vj+1)+"/"+vs.length;
+ $("#cap").textContent=l[0]+" · "+v[0]+" ("+v[2]+"×"+v[3]+" px, độ phân giải gốc). Layout tham khảo dòng sản phẩm tương đương của Eco Retreat (nguồn: reb.vn); hồ sơ thiết kế chính thức của căn Rừng Hồng theo CĐT."}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showVar(+b.dataset.i)});
+$("#strip").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showView(+b.dataset.j)});
+$("#vPrev").addEventListener("click",e=>{e.stopPropagation();showView(vj-1)});$("#vNext").addEventListener("click",e=>{e.stopPropagation();showView(vj+1)});
+function openLb(){const l=T[lk].lay[li],v=VIEWS[l[1]][vj];const m={lb:new URL("img/"+v[1],location.href).href,cap:T[lk].n+" · "+l[0]+" · "+v[0]};
+ if(parent!==window)parent.postMessage(m,"*");else open(m.lb,"_blank")}
+$("#viewer").addEventListener("click",e=>{if(!e.target.closest(".nav"))openLb()});$("#full").addEventListener("click",openLb);
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")showView(vj+1);if(e.key==="ArrowLeft")showView(vj-1)});
+/* jump + type list scroll go through parent */
+function pscroll(el,block){if(parent===window){el.scrollIntoView({behavior:"smooth",block});return}parent.postMessage({scrollY:el.getBoundingClientRect().top+scrollY,block},"*")}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-calc]");if(c){if(parent!==window)parent.postMessage({calc:c.dataset.calc},"*");return}const a=e.target.closest('a[href="#detail"]');if(a){e.preventDefault();pscroll($("#detail"),"start")}});
+/* messages that arrive before the plan has booted are kept and applied once it has */
+window.__q={};addEventListener("message",e=>{const d=e.data||{};if(d.filter!==undefined&&!window.__booted)window.__q.filter=d.filter});
+if(parent!==window)parent.postMessage({ready:1,part:document.body.dataset.part},"*");
+/* height to parent */
+/* measure the content, not the frame: scrollHeight never shrinks below the iframe's own height */
+const sendH=()=>{if(parent===window)return;let h=0;for(const el of document.body.children){if(el.nodeName==="SCRIPT"||el.nodeName==="STYLE")continue;const r=el.getBoundingClientRect();if(r.height)h=Math.max(h,r.bottom+scrollY)}parent.postMessage({sbH:Math.ceil(h)+2,part:document.body.dataset.part},"*")};
+new ResizeObserver(sendH).observe(document.body);addEventListener("load",sendH);
+
+/* ---------- bản đồ vị trí ---------- */
+{
+const svg=document.getElementById("lmap"),NS="http://www.w3.org/2000/svg";
+const E=(n,a,p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const T_=(x,y,t,o={})=>{const e=E("text",Object.assign({x,y,fill:"#a9bba8","font-size":12,"font-weight":600},o));e.textContent=t;return e};
+E("rect",{width:1000,height:720,fill:"#173023"});
+const grid=E("g",{opacity:.07});for(let x=0;x<1000;x+=40)E("path",{d:`M${x} 0V720`,stroke:"#fff","stroke-width":1},grid);for(let y=0;y<720;y+=40)E("path",{d:`M0 ${y}H1000`,stroke:"#fff","stroke-width":1},grid);
+E("path",{d:"M610 40 C700 20 860 40 930 120 C990 200 960 300 880 330 C800 360 690 330 640 290 C590 250 560 150 610 40Z",fill:"#1f3c2c"});
+E("path",{d:"M120 0 C175 80 85 140 150 205 S118 300 190 345 S168 430 232 472 S262 560 300 620 S330 690 320 720",fill:"none",stroke:"#2f6f80","stroke-width":11,"stroke-linecap":"round"});
+T_(70,250,"Sông Vàm Cỏ Đông",{transform:"rotate(-62 70 250)",fill:"#6fa6b3","font-size":11});
+E("path",{d:"M560 0 C540 150 595 260 562 380 C540 460 600 530 620 720",fill:"none",stroke:"#a9bba8","stroke-width":1.2,"stroke-dasharray":"5 6",opacity:.6});
+T_(548,90,"Ranh giới TP.HCM",{transform:"rotate(96 548 90)","font-size":11,opacity:.8});
+const road=(d,w,c,dash)=>E("path",Object.assign({d,fill:"none",stroke:c,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round"},dash?{"stroke-dasharray":dash}:{}));
+road("M250 0 L300 480 L340 720",5,"#5b7c63");T_(232,110,"Vành đai 4",{transform:"rotate(84 232 110)","font-size":11});
+road("M470 0 L500 250 L540 330 L610 390",5,"#5b7c63");T_(452,110,"Vành đai 3",{transform:"rotate(83 452 110)","font-size":11});
+road("M840 110 L700 230 L560 300 L420 358 L300 398 L160 432",4,"#7f9a82");T_(318,384,"Quốc lộ 1A",{transform:"rotate(-18 318 384)","font-size":11});
+road("M300 400 L520 402 L760 372 L1000 332",4,"#c9b26a","2 9");T_(800,392,"Cao tốc Bến Lức – Long Thành",{transform:"rotate(-9 800 392)",fill:"#c9b26a","font-size":11});
+road("M700 300 L520 330 L390 380 L260 420 L110 472",7,"#d8c27a");T_(150,488,"Cao tốc TP.HCM – Trung Lương",{transform:"rotate(-17 150 488)",fill:"#d8c27a","font-size":11});
+T_(706,150,"TP. HỒ CHÍ MINH",{fill:"#e9efe6","font-size":20,"font-weight":700,"letter-spacing":1});
+const routeG=E("g",{});const ptG=E("g",{});
+const pin=(x,y,t,sub,anchor="start",lp)=>{const g=E("g",{},ptG);E("circle",{cx:x,cy:y,r:6,fill:"#eef2ea",stroke:"#173023","stroke-width":2},g);
+ if(lp){x=lp[0]-12;y=lp[1]-4}T_(x+(anchor==="start"?12:-12),y+4,t,{fill:"#eef2ea","font-size":13.5,"text-anchor":anchor},g);if(sub)T_(x+(anchor==="start"?12:-12),y+20,sub,{"font-size":11,"text-anchor":anchor},g);return g};
+const DQ=["Eco Retreat Ecopark Bến Lức","Nút giao Bến Lức cao tốc TP.HCM Trung Lương","Bình Chánh TP.HCM","Quận 1 TP.HCM","Sân bay Tân Sơn Nhất","Sân bay Long Thành"];
+const D=[
+ {t:3,n:"Hệ sinh thái tiện ích lõi Eco Retreat",p:[[360,330],[392,312]],at:[392,312],lab:["Tiện ích lõi",""]},
+ {t:5,n:"Nút giao Cao tốc TP.HCM – Trung Lương",p:[[360,330],[372,352],[410,372]],at:[410,372],lab:["Nút giao cao tốc",""]},
+ {t:15,n:"Ranh giới TP.HCM (Bình Chánh)",p:[[360,330],[372,352],[410,372],[520,330],[565,323]],at:[565,323],lab:["Bình Chánh",""],lp:[548,302]},
+ {t:30,n:"Quận 1 và Phú Mỹ Hưng (Quận 7)",p:[[360,330],[372,352],[410,372],[520,330],[700,300],[770,200]],at:[770,200],lab:["Quận 1","Phú Mỹ Hưng"],extra:[820,285]},
+ {t:45,n:"Sân bay Quốc tế Tân Sơn Nhất",p:[[360,330],[372,352],[410,372],[520,330],[700,300],[700,230],[705,70]],at:[705,70],lab:["Sân bay Tân Sơn Nhất",""]},
+ {t:60,n:"Sân bay Quốc tế Long Thành",p:[[360,330],[318,392],[520,402],[760,372],[985,334]],at:[985,334],lab:["Long Thành →",""],end:1}];
+D.forEach(d=>{d.g=pin(...d.at,d.lab[0],"",d.end?"end":"start",d.lp);if(d.extra)pin(...d.extra,d.lab[1])});
+/* Eco Retreat marker */
+const m=E("g",{transform:"translate(360 330)"});
+E("circle",{r:34,fill:"#f2b8cf",opacity:.16},m);E("circle",{r:18,fill:"#f2b8cf",opacity:.3},m);
+E("path",{d:"M0 -30 C14 -30 22 -20 22 -9 C22 6 0 22 0 22 C0 22 -22 6 -22 -9 C-22 -20 -14 -30 0 -30Z",fill:"#f4c9da",stroke:"#173023","stroke-width":2,transform:"translate(0 -22)"},m);
+E("circle",{r:7,cy:-31,fill:"#173023"},m);
+T_(-34,-66,"ECO RETREAT",{fill:"#fff","font-size":15,"font-weight":700,"letter-spacing":1},m);T_(-34,-50,"Phân khu Rừng Hồng",{fill:"#f4c9da","font-size":12},m);
+const rp=E("path",{class:"route",d:""},routeG);const dot=E("circle",{r:7,fill:"#f2b8cf",stroke:"#fff","stroke-width":2,opacity:0},routeG);
+const wrap=document.getElementById("dest");
+const rl=document.createElement("a");rl.className="rlink";rl.target="_blank";rl.rel="noopener";wrap.after(rl);
+wrap.innerHTML=D.map((d,i)=>`<button aria-pressed="false" data-i="${i}"><b>${d.t}<small>phút</small></b><span>${d.n}</span></button>`).join("");
+let raf=null;
+function go(i){const d=D[i];wrap.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ D.forEach((x,j)=>x.g.style.opacity=j===i?1:.45);
+ rl.href=i===0?"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent("Eco Retreat Ecopark Bến Lức Long An"):"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Eco Retreat Ecopark Bến Lức Long An")+"&destination="+encodeURIComponent(DQ[i])+"&travelmode=driving";rl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 12l10 10 10-10z"/><path d="M8 13v-2a2 2 0 0 1 2-2h5M13 6.5 15.5 9 13 11.5"/></svg><span>Chỉ đường đến '+["Eco Retreat","nút giao cao tốc","Bình Chánh","Quận 1","sân bay Tân Sơn Nhất","sân bay Long Thành"][i]+'</span>';
+ rp.setAttribute("d","M"+d.p.map(q=>q.join(" ")).join(" L"));const L=rp.getTotalLength();rp.style.strokeDasharray=L;
+ cancelAnimationFrame(raf);const t0=performance.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?1:1100;
+ (function f(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);rp.style.strokeDashoffset=L*(1-e);const P=rp.getPointAtLength(L*e);dot.setAttribute("cx",P.x);dot.setAttribute("cy",P.y);dot.setAttribute("opacity",1);if(k<1)raf=requestAnimationFrame(f)})(t0)}
+wrap.addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
+if(innerWidth<600){svg.setAttribute("viewBox","318 36 682 520");svg.querySelectorAll("text").forEach(t=>{const f=parseFloat(t.getAttribute("font-size")||13);t.setAttribute("font-size",Math.round(f*1.45))})}
+go(3);
+}
+
+/* ---------- reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>el.classList.add("in"));
+
+/* ---------- mặt bằng nền (canvas texture) ---------- */
+const X0=20,Y0=55,W=560,H=430,mobile=Math.min(screen.width,screen.height)<760||matchMedia("(pointer:coarse)").matches,PX=mobile?4:6,reduceM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cv=document.createElement("canvas");cv.width=Math.round(W*PX);cv.height=Math.round(H*PX);
+const g=cv.getContext("2d");g.setTransform(PX,0,0,PX,-X0*PX,-Y0*PX);
+function smooth(p){g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length-1;i++){const m=[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2];g.quadraticCurveTo(...p[i],...m)}g.lineTo(...p.at(-1))}
+const LAKES=[[[100,72],[180,58],[300,63],[420,58],[470,72],[466,108],[430,134],[380,128],[330,146],[260,150],[200,141],[150,128],[115,108],[100,72]],[[455,122],[520,117],[527,140],[470,149],[455,122]],[[20,468],[110,462],[190,468],[226,485],[20,485],[20,468]]];
+const ROADS=[
+ {p:[[30,96],[110,140],[180,180],[236,204],[268,213],[580,213]],w:15,n:"ĐẠI LỘ HỒ THIÊN NGA",at:[420,213]},
+ {p:[[20,310],[78,329],[123,349.6],[169,365.7],[214,374.8],[258,376],[300,371],[580,371]],w:24,n:"ĐẠI LỘ QUẢNG TRƯỜNG · 40M",at:[420,371]},
+ {p:[[270,264.5],[524,264.5]],w:5,n:"HỒ THIÊN NGA 3",at:[400,264.6],f:2.3},
+ {p:[[553,140],[553,485]],w:11,n:"HỒ THIÊN NGA 5",at:[553,300],r:90},
+ {p:[[263.8,205],[263.8,371]],w:8,n:"HOA HỒNG 2",at:[263.8,290],r:-90,f:2.4},
+ {p:[[186,192],[117,289]],w:8,n:"HOA HỒNG 6",at:[150,242],r:-54.6,f:2.4},
+ {p:[[20,411.4],[262,411.4]],w:7,n:"HOA HỒNG 1",at:[140,411.5],f:2.4},
+ {p:[[20,450],[262,450]],w:8,n:"HOA HỒNG 3",at:[140,450.2],f:2.4},
+ {p:[[262,411],[556,411]],w:9,n:"QUẢNG TRƯỜNG 1",at:[456,411.1],f:2.4},
+ {p:[[300,450],[556,450]],w:8,n:"QUẢNG TRƯỜNG 2",at:[456,450.2],f:2.4},
+ {p:[[262,371],[262,485]],w:7},{p:[[303,405],[303,485]],w:7}];
+function ground(){
+ g.fillStyle="#dfe5d5";g.fillRect(X0,Y0,W,H);
+ /* khu dân cư lân cận */
+ g.fillStyle="#e9e8df";
+ for(let x=290;x<540;x+=27)g.fillRect(x,176,20,24);for(let y=226;y<350;y+=30)g.fillRect(566,y,14,24);
+ for(let x=330;x<550;x+=26)g.fillRect(x,458,19,20);for(let y=150;y<300;y+=34)g.fillRect(28,y+20,30,22);
+ /* công viên */
+ g.fillStyle="#ccdcbd";
+ g.beginPath();g.moveTo(195,214);g.lineTo(236,214);g.lineTo(236,334);g.lineTo(210,352);g.lineTo(150,334);g.lineTo(150,296);g.closePath();g.fill();
+ g.fillRect(292,268,230,68);g.fillRect(56,378,46,26);
+ g.fillStyle="#c3d6b1";g.beginPath();g.ellipse(209.5,262,27,31,0,0,7);g.fill();
+ g.strokeStyle="#f7f5ef";g.lineWidth=.8;g.beginPath();g.ellipse(209.5,262,20,24,0,0,7);g.stroke();
+ /* hồ */
+ for(const L of LAKES){smooth(L);g.closePath();g.fillStyle="#bcd8df";g.fill();g.strokeStyle="#a7cbd4";g.lineWidth=1.2;g.stroke();
+  g.save();g.clip();g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=.45;
+  for(let y=50;y<490;y+=5){g.beginPath();for(let x=20;x<580;x+=3)g.lineTo(x,y+Math.sin(x*.25+y)*.7);g.stroke()}g.restore()}
+ g.fillStyle="#bcd8df";g.fillRect(452,269,34,9);g.fillRect(470,280,14,12);
+ /* đường */
+ for(const r of ROADS){smooth(r.p);g.strokeStyle="#d9ddd3";g.lineWidth=r.w+1.4;g.lineCap="round";g.lineJoin="round";g.stroke();
+  smooth(r.p);g.strokeStyle="#fbfaf6";g.lineWidth=r.w;g.stroke();
+  if(r.w>12){smooth(r.p);g.setLineDash([3,3]);g.strokeStyle="#e2dfd5";g.lineWidth=.35;g.stroke();g.setLineDash([])}}
+ for(const r of ROADS){if(!r.n)continue;g.save();g.translate(...r.at);g.rotate((r.r||0)*Math.PI/180);
+  g.font=`600 ${r.f||3}px "Be Vietnam Pro",sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#9a9286";g.fillText(r.n.split("").join(String.fromCharCode(8202)),0,.2);g.restore()}
+ /* khối căn hộ (nền) */
+ g.fillStyle="#efece5";for(const x of[305,362,420,478])g.fillRect(x,292,33,33);
+ /* lô */
+ for(const o of lots)drawLot(o,false);
+}
+function drawLot(o,sel){const t=T[o.t],p=o.poly;
+ g.beginPath();g.moveTo(...p[0]);for(let i=1;i<4;i++)g.lineTo(...p[i]);g.closePath();
+ g.fillStyle=sel?"#1f4d3a":(o.corner?t.b:t.a);g.fill();g.strokeStyle="#fffdf8";g.lineWidth=.42;g.stroke();
+ const e1=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),e2=Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]);
+ let a=e1>e2?Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0]):Math.atan2(p[2][1]-p[1][1],p[2][0]-p[1][0]);
+ if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;
+ const short=Math.min(e1,e2),long=Math.max(e1,e2),fs=Math.min(2.15,short*.34,long/5.2);
+ g.save();g.translate(o.cx,o.cy);g.rotate(a);g.textAlign="center";g.textBaseline="middle";
+ g.fillStyle=sel?"#fff":(o.corner?"#fff":"#3a2f28");g.font=`700 ${fs}px "Be Vietnam Pro",sans-serif`;g.fillText(o.code,0,short>4.6?-fs*.42:0);
+ if(short>4.6){g.font=`500 ${fs*.78}px "Be Vietnam Pro",sans-serif`;g.globalAlpha=.8;g.fillText(fmt(o.area)+" m²",0,fs*.62)}
+ g.restore()}
+
+/* ---------- 3D (loaded on demand, merged geometry, render on demand) ---------- */
+function js(u){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+function loadThree(){/* self-hosted next to this page: no third-party CDN, cached with the artifact */return js("js/three.min.js").then(()=>Promise.all([js("js/OrbitControls.js"),js("js/CSS2DRenderer.js")])).catch(()=>{})}
+const host=$("#gl"),stage=$("#stage"),tip=$("#tip");
+let hintT=null;function hint(s){const h=$("#hint");h.textContent=s;h.classList.add("on");clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove("on"),2600)}
+function hasGL(){try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}}
+function boot(){
+ if(!window.THREE||!THREE.OrbitControls||!hasGL()){fallback2D();return}
+ try{boot3()}catch(err){console.error(err);host.innerHTML="";fallback2D()}
+}
+function boot3(){
+ const renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.outputEncoding=THREE.sRGBEncoding;
+ const SH=!mobile;renderer.shadowMap.enabled=SH;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+ let lostT=0;renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();hint("Đang khôi phục sa bàn…");lostT=setTimeout(()=>{renderer.domElement.style.display="none";$("#labels").style.display="none";try{fallback2D()}catch(err){}},2500)});
+ renderer.domElement.addEventListener("webglcontextrestored",()=>{clearTimeout(lostT);req()});
+ const css=new THREE.CSS2DRenderer();css.domElement.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:1";$("#labels").appendChild(css.domElement);
+ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe2e7da,1600,3600);
+ const cam=new THREE.PerspectiveCamera(32,1,8,2600);
+ const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.dampingFactor=.1;ctl.maxPolarAngle=1.25;ctl.minDistance=40;ctl.maxDistance=3200;ctl.screenSpacePanning=false;ctl.zoomSpeed=.9;
+ ctl.touches={ONE:-1,TWO:THREE.TOUCH.DOLLY_ROTATE};renderer.domElement.style.touchAction="pan-y";
+ const CX=300,CZ=270;ctl.target.set(CX,0,CZ);
+ scene.add(new THREE.HemisphereLight(0xfffaf0,0xb9c2ad,SH?.58:.72));
+ const sun=new THREE.DirectionalLight(0xffeccd,SH?.78:.62);sun.position.set(CX-220,320,CZ-160);sun.target.position.set(CX,0,CZ);scene.add(sun,sun.target);
+ if(SH){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-330,right:330,top:260,bottom:-260,near:50,far:900});sun.shadow.bias=-.0006;sun.shadow.normalBias=.4}
+ const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const gp=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:tex,roughness:1}));
+ gp.rotation.x=-Math.PI/2;gp.position.set(X0+W/2,0,Y0+H/2);gp.receiveShadow=SH;scene.add(gp);
+ const skirt=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:0xe2e7da,roughness:1}));skirt.rotation.x=-Math.PI/2;skirt.position.set(CX,-2.5,CZ);scene.add(skirt);
+ /* all 304 lots merged into one cap mesh (shares the ground texture) + one side mesh */
+ const cP=[],cN=[],cU=[],sP=[],sN=[],cTri=[],sTri=[];
+ lots.forEach((o,li)=>{const t=T[o.t],h=t.h*(o.corner?1.06:1);o.h=h;
+  const s=new THREE.Shape(o.poly.map(p=>new THREE.Vector2(p[0],p[1])));
+  const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,h,0);
+  const P=g.attributes.position.array,N=g.attributes.normal.array,[gc,gs]=g.groups;
+  o.c0=cP.length/3;for(let i=gc.start;i<gc.start+gc.count;i++){cP.push(P[i*3],P[i*3+1],P[i*3+2]);cN.push(N[i*3],N[i*3+1],N[i*3+2]);cU.push((P[i*3]-X0)/W,1-(P[i*3+2]-Y0)/H)}o.c1=cP.length/3;
+  o.s0=sP.length/3;for(let i=gs.start;i<gs.start+gs.count;i++){sP.push(P[i*3],P[i*3+1],P[i*3+2]);sN.push(N[i*3],N[i*3+1],N[i*3+2])}o.s1=sP.length/3;
+  for(let i=o.c0;i<o.c1;i+=3)cTri.push(li);for(let i=o.s0;i<o.s1;i+=3)sTri.push(li);
+  o.base=new THREE.Color(o.corner?t.b:t.a).multiplyScalar(.92);g.dispose()});
+ const mk=(pos,nor,uv)=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));if(uv)g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setAttribute("color",new THREE.Float32BufferAttribute(new Float32Array(pos.length).fill(1),3));return g};
+ const capG=mk(cP,cN,cU),sideG=mk(sP,sN);
+ const capM=new THREE.MeshStandardMaterial({map:tex,vertexColors:true,roughness:.85});
+ /* vertex colour above 1 = how far a lot is washed out to pale when another type is filtered */
+ capM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","float dimA=clamp(vColor.r-1.0,0.0,1.0);diffuseColor.rgb*=min(vColor,vec3(1.0));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.92,.89),dimA*.85);")};
+ const caps=new THREE.Mesh(capG,capM);
+ const sides=new THREE.Mesh(sideG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}));
+ const lotsG=new THREE.Group();lotsG.add(caps,sides);caps.castShadow=sides.castShadow=SH;caps.receiveShadow=sides.receiveShadow=SH;scene.add(lotsG);
+ const cc=capG.attributes.color,sc=sideG.attributes.color,SEL=new THREE.Color(0x2a6a50),tmp=new THREE.Color();
+ let dimT=0,dimK=0,cur3=null,hover=null;
+ function paintLot(o){const w=o.dim?dimK:0,d=1+w,isS=o===cur3,isH=o===hover&&!isS;
+  tmp.setScalar(d);if(isS)tmp.setRGB(.62,.86,.74);else if(isH)tmp.setScalar(.82);
+  for(let i=o.c0;i<o.c1;i++)cc.setXYZ(i,tmp.r,tmp.g,tmp.b);
+  tmp.copy(o.base);if(w)tmp.lerp(PALE,.82*w);if(isS)tmp.lerp(SEL,.75);else if(isH)tmp.multiplyScalar(.8);
+  for(let i=o.s0;i<o.s1;i++)sc.setXYZ(i,tmp.r,tmp.g,tmp.b)}
+ const PALE=new THREE.Color(0xe9e6df);
+ function repaint(){for(const o of lots)paintLot(o);cc.needsUpdate=sc.needsUpdate=true;req()}
+ /* context blocks */
+ const white=new THREE.MeshStandardMaterial({color:0xf5f2ec,roughness:.9});
+ const box=(x,z,w,d,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),white);m.position.set(x+w/2,h/2,z+d/2);m.castShadow=m.receiveShadow=SH;scene.add(m);return m};
+ const solids=[];for(const x of[305,362,420,478])solids.push(box(x,292,33,33,52));solids.push(box(60,382,34,16,7),box(268,420,20,16,6));
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const TP=[];
+ for(let x=272;x<550;x+=7){TP.push([x,359.5],[x,382.5])}for(let x=272;x<548;x+=7)TP.push([x,222.5]);
+ for(let k=0;k<26;k++){const a=k/26*6.283;TP.push([209.5+Math.cos(a)*25,262+Math.sin(a)*29])}
+ for(let k=0;k<70;k++){const x=295+rnd()*224,z=270+rnd()*64;if([305,362,420,478].some(b=>x>b-2&&x<b+35&&z>290&&z<327))continue;TP.push([x,z])}
+ for(let k=0;k<40;k++)TP.push([152+rnd()*82,280+rnd()*52]);
+ for(let x=30;x<258;x+=8)TP.push([x,404+((x*7)%5)]);for(let k=0;k<30;k++)TP.push([110+rnd()*330,152+rnd()*20]);
+ const tm=new THREE.MeshStandardMaterial({roughness:.9,flatShading:true});
+ const trees=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),tm,TP.length);const M=new THREE.Matrix4(),C=new THREE.Color(),Q=new THREE.Quaternion();
+ TP.forEach(([x,z],i)=>{const s=1.6+rnd()*1.3;M.compose(new THREE.Vector3(x,s*1.15,z),Q,new THREE.Vector3(s,s*1.25,s));trees.setMatrixAt(i,M);trees.setColorAt(i,C.setHSL(.26+rnd()*.06,.32+rnd()*.12,.5+rnd()*.1))});
+ trees.castShadow=SH;scene.add(trees);
+ const IC={water:'<path d="M3 9c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 14c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 19c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/>',
+  star:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.2"/>',
+  spa:'<path d="M4 15c0 3 3.6 5 8 5s8-2 8-5H4z"/><path d="M9 4c-1 1.5 1 2.5 0 4M12.5 4c-1 1.5 1 2.5 0 4M16 4c-1 1.5 1 2.5 0 4"/>',
+  edu:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>',
+  med:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  bld:'<path d="M5 21V5l7-2v18M12 8l7 2v11M3 21h18M8 8h1M8 12h1M8 16h1M15 13h1M15 17h1"/>'};
+ const label=(x,y,z,cls,ic,a,b)=>{const d=document.createElement("div");d.className="lab "+cls;d.innerHTML=`<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></i><span>${a}${b?`<small>${b}</small>`:""}</span>`;const o=new THREE.CSS2DObject(d);o.position.set(x,y,z);scene.add(o);return o};
+ const LBL=[label(285,2,98,"water","water","Hồ Thiên Nga"),label(209.5,4,262,"","star","Quảng trường Lễ hội","16.700 m²"),label(410,4,308,"spa","spa","Forest Onsen","Khoáng nóng"),
+  label(77,9,390,"edu","edu","Trường mầm non Hoa Hồng","4.300 m²"),label(278,8,428,"med","med","Phòng khám gia đình","1.560 m²")];
+ if(!mobile)LBL.push(label(490,2,133,"water","water","Hồ cảnh quan"),label(494,56,308,"bld","bld","Khối căn hộ","không thuộc 304 căn"));
+ /* camera */
+ let need=2;const req=()=>{need=2};ctl.addEventListener("change",req);
+ const port=()=>host.clientWidth<host.clientHeight*.85;
+ const fit=(w=port()?H:W,h=port()?W:H)=>{const a=host.clientWidth/host.clientHeight,v=2*Math.tan(cam.fov*Math.PI/360);return Math.max(h/v,w/(v*a))*1.04};
+ let mode3=true,heightK=1,anim=null;
+ const ease=k=>1-Math.pow(1-k,4);
+ function fly(toPos,toTgt,toH,dur=800){const fp=cam.position.clone(),ft=ctl.target.clone(),fh=heightK,t0=performance.now();if(reduceM)dur=1;
+  anim=now=>{let k=Math.min(1,(now-t0)/dur),e=ease(k);cam.position.lerpVectors(fp,toPos,e);ctl.target.lerpVectors(ft,toTgt,e);setH(fh+(toH-fh)*e);if(k>=1)anim=null}}
+ function setH(k){heightK=k;lotsG.scale.y=Math.max(.02,k);for(const s of solids)s.scale.y=Math.max(.02,k);trees.visible=k>.15;if(SH)sun.castShadow=k>.2;if(cur3)pin.position.y=cur3.h*Math.max(.02,k)+1;outline.scale.y=selM.scale.y=Math.max(.02,k);req()}
+ const view3=()=>{const d=fit()*(port()?.86:.9);if(port())return[new THREE.Vector3(CX+d*.7,d*.66,CZ+d*.22),new THREE.Vector3(CX+28,0,CZ)];return[new THREE.Vector3(CX-d*.34,d*.62,CZ+d*.72),new THREE.Vector3(CX,0,CZ+16)]};
+ const view2=()=>{const d=fit();return[new THREE.Vector3(CX+(port()?.01:0),d,CZ+(port()?0:.01)),new THREE.Vector3(CX,0,CZ)]};
+ function setMode(m3){mode3=m3;$("#b3").setAttribute("aria-pressed",m3);$("#b2").setAttribute("aria-pressed",!m3);ctl.enableRotate=m3;const[p,t]=m3?view3():view2();fly(p,t,m3?1:0)}
+ $("#b3").onclick=()=>setMode(true);$("#b2").onclick=()=>setMode(false);$("#home").onclick=()=>{if(flt)filter("");else setMode(mode3)};
+ const NV={B:new THREE.Vector3(1,0,0),N:new THREE.Vector3(-1,0,0),D:new THREE.Vector3(0,0,1),T:new THREE.Vector3(0,0,-1)};
+ const pA=new THREE.Vector3(),pB=new THREE.Vector3();
+ function northDeg(){pA.copy(ctl.target).project(cam);pB.copy(ctl.target).add(NV.B.clone().multiplyScalar(60)).project(cam);const sx=(pB.x-pA.x)*cam.aspect,sy=-(pB.y-pA.y);return Math.atan2(sx,-sy)*180/Math.PI}
+ /* look at the site from one side: camera stands on that side, facing the centre */
+ function viewFrom(k){if(!mode3)setMode(true);const v=NV[k],along=Math.abs(v.x)>0,d=fit(along?H:W,along?W:H)*.95;fly(new THREE.Vector3(CX,0,CZ).add(v.clone().multiplyScalar(d*.62)).add(new THREE.Vector3(0,d*.7,0)),new THREE.Vector3(CX,0,CZ),1);
+  document.querySelectorAll("#dirs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===k))}
+ document.querySelectorAll("#dirs button").forEach(b=>b.onclick=()=>viewFrom(b.dataset.d));
+ const ar=$("#auto");if(ar)ar.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=.6;ar.setAttribute("aria-pressed",ctl.autoRotate);req()};
+ ctl.addEventListener("start",()=>{if(ctl.autoRotate){ctl.autoRotate=false;ar&&ar.setAttribute("aria-pressed","false")}});
+ function zoomBy(f){const off=cam.position.clone().sub(ctl.target);off.setLength(Math.min(ctl.maxDistance,Math.max(ctl.minDistance,off.length()*f)));fly(ctl.target.clone().add(off),ctl.target.clone(),heightK,320)}
+ $("#zin").onclick=()=>zoomBy(.7);$("#zout").onclick=()=>zoomBy(1.4);
+ function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);css.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ctl.maxDistance=fit()*1.12;ctl.minDistance=60;req()}
+ /* keep the camera over the plan: the target cannot leave the site, zoom-out stops at the full view */
+ const clampT=()=>{const t=ctl.target;t.x=Math.min(X0+W-30,Math.max(X0+30,t.x));t.z=Math.min(Y0+H-30,Math.max(Y0+30,t.z));t.y=0};ctl.addEventListener("change",clampT);
+ new ResizeObserver(resize).observe(host);resize();
+ {const[p,t]=view3();cam.position.copy(p).add(new THREE.Vector3(0,80,90));ctl.target.copy(t);fly(p,t,1,900)}
+ /* page scroll is never trapped: wheel scrolls the page unless Ctrl/⌘ is held or the plan was clicked */
+ host.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||stage.classList.contains("live"))return;e.stopPropagation();hint("Giữ Ctrl (⌘) + cuộn để phóng to, hoặc dùng nút + −")},{capture:true,passive:true});
+ host.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")stage.classList.add("live")});stage.addEventListener("pointerleave",()=>stage.classList.remove("live"));
+ host.addEventListener("touchstart",e=>{if(e.touches.length===1&&!stage.dataset.th){stage.dataset.th=1;hint("Chạm để chọn căn · dùng 2 ngón để xoay, phóng to")}},{passive:true});
+ /* picking */
+ const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+ function pickAt(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+  for(const h of ray.intersectObjects([caps,sides],false)){const o=lots[(h.object===caps?cTri:sTri)[h.faceIndex]];if(o&&!o.dim)return o}
+  if(e.pointerType!=="touch")return null;let best=null,bd=22;const v=new THREE.Vector3();
+  for(const o of lots){if(o.dim)continue;v.set(o.cx,o.h*Math.max(.02,heightK),o.cy).project(cam);const sx=(v.x+1)/2*r.width+r.left,sy=(1-v.y)/2*r.height+r.top,dd=Math.hypot(sx-e.clientX,sy-e.clientY);if(dd<bd){bd=dd;best=o}}return best}
+ const pe=document.createElement("div");pe.className="pin";pe.innerHTML="<b></b><i></i>";const pin=new THREE.CSS2DObject(pe);scene.add(pin);
+ const outline=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x1f4d3a}));scene.add(outline);
+ /* the chosen lot glows lime so it is easy to find again */
+ const selM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xC8F25E,transparent:true,opacity:.74,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));selM.renderOrder=2;scene.add(selM);
+ window.__pick=(o,f)=>select(o,f);function select(o,flyTo){if(parent!==window)parent.postMessage({pick:{t:o.t,code:o.code,area:o.area}},"*");
+  const prev=cur3;cur3=o;cur=o;if(prev)paintLot(prev);paintLot(o);cc.needsUpdate=sc.needsUpdate=true;
+  panel(o);setLay(o.t,o);pe.firstChild.textContent=o.code;const j=$("#jump");j.innerHTML=`${esc(o.code)} · Xem thông tin & layout<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>`;j.hidden=false;
+  pin.position.set(o.cx,o.h*Math.max(.02,heightK)+1,o.cy);
+  const s=new THREE.Shape(o.poly.map(p=>new THREE.Vector2(p[0],p[1]))),g=new THREE.ExtrudeGeometry(s,{depth:o.h,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,o.h,0);
+  outline.geometry.dispose();outline.geometry=new THREE.EdgesGeometry(g);selM.geometry.dispose();selM.geometry=g;outline.scale.y=selM.scale.y=Math.max(.02,heightK);req();
+  if(flyTo){const tg=new THREE.Vector3(o.cx,0,o.cy),off=cam.position.clone().sub(ctl.target);fly(tg.clone().add(off.setLength(Math.max(140,Math.min(off.length(),260)))),tg,heightK)}}
+ renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+ renderer.domElement.addEventListener("pointerup",e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6)return;const o=pickAt(e);if(o)select(o,false)});
+ let pend=null;const coarse=matchMedia("(hover:none)").matches;renderer.domElement.addEventListener("pointermove",e=>{if(!coarse)pend=e});
+ renderer.domElement.addEventListener("pointerleave",()=>{pend=null;if(hover){const h=hover;hover=null;paintLot(h);cc.needsUpdate=sc.needsUpdate=true;req()}tip.classList.remove("on")});
+ function hoverTick(){if(!pend)return;const e=pend;pend=null;const o=pickAt(e);
+  if(o!==hover){const h=hover;hover=o;if(h)paintLot(h);if(o)paintLot(o);cc.needsUpdate=sc.needsUpdate=true;req()}
+  renderer.domElement.style.cursor=o?"pointer":"grab";
+  if(o){const r=stage.getBoundingClientRect();tip.innerHTML=`${esc(o.code)} <span>· ${T[o.t].n} · ${fmt(o.area)} m²</span>`;tip.style.left=Math.min(e.clientX-r.left+14,r.width-260)+"px";tip.style.top=Math.max(8,e.clientY-r.top-38)+"px";tip.classList.add("on")}else tip.classList.remove("on")}
+ /* filter: the chosen type stays lit, everything else dims; camera frames that group, no auto-select */
+ function filter(k){flt=k||null;document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",(c.dataset.k||"")===(k||"")));
+  document.querySelectorAll("#types button").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));
+  for(const o of lots)o.dim=!!flt&&o.t!==flt;dimT=flt?1:0;stage.classList.toggle("filtered",!!flt);repaint();
+  if(!flt){setMode(mode3);return}
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const o of lots)if(o.t===flt)for(const p of o.poly){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  const tg=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),d=fit(x1-x0+70,z1-z0+70)*(mode3?1.2:1.05);
+  const off=mode3?cam.position.clone().sub(ctl.target).setLength(d):new THREE.Vector3(port()?.01:0,d,port()?0:.01);fly(tg.clone().add(off),tg,heightK)}
+ addEventListener("message",e=>{const d=e.data||{};if(d.filter!==undefined)filter(d.filter)});
+ $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)filter(b.dataset.k===(flt||"")&&flt?"":b.dataset.k)});
+ $("#types").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter(flt===b.dataset.k?"":b.dataset.k);pscroll(stage,"center")});
+ $("#find").addEventListener("submit",e=>{e.preventDefault();const v=$("#q").value.trim().toUpperCase().replace(/\s+/g,"");const o=lots.find(l=>l.code.replace(/-/g,"")===v.replace(/-/g,""));
+  if(o){if(flt&&o.t!==flt)filter("");select(o,true);$("#q").blur()}else{$("#q").value="";$("#q").placeholder="Không thấy mã này"}});
+ const cmp=$("#cmp");ctl.addEventListener("start",()=>{anim=null});
+ let vis=true;if("IntersectionObserver"in window)new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)req()},{rootMargin:"200px"}).observe(stage);
+ document.addEventListener("visibilitychange",req);
+ (function loop(now){requestAnimationFrame(loop);if(!vis||document.hidden)return;
+  let busy=false;if(Math.abs(dimT-dimK)>.004){dimK+=(dimT-dimK)*.18;if(Math.abs(dimT-dimK)<=.004)dimK=dimT;repaint();busy=true}
+  if(anim){anim(now);busy=true}if(ctl.update())busy=true;hoverTick();
+  if(ctl.autoRotate)busy=true;
+  if(busy||need>0){cmp.style.transform=`rotate(${northDeg()}deg)`;renderer.render(scene,cam);css.render(scene,cam);if(need>0)need--}})(performance.now());
+ repaint();select(lots.find(o=>o.code==="TN-54"),false);
+ window.__booted=1;if(window.__q.filter!==undefined)filter(window.__q.filter);
+ $("#loading").remove();const pv=$("#pv");if(pv){pv.classList.add("out");setTimeout(()=>pv.remove(),400)}
+}
+
+/* 2D fallback: same plan, still clickable, used when WebGL or the 3D library is unavailable */
+function fallback2D(){
+ const ld=$("#loading");if(ld)ld.remove();
+ const pv=$("#pv");if(!pv)return;pv.classList.add("live2d");stage.classList.add("is2d");
+ ["#b3","#zin","#zout","#dirs"].forEach(q=>{const e=$(q);if(e)e.hidden=true});const b2=$("#b2");if(b2)b2.setAttribute("aria-pressed","true");
+ let sel=lots.find(o=>o.code==="TN-54");
+ const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+ function draw(){ground();if(flt){g.fillStyle="rgba(28,24,20,.6)";for(const o of lots)if(o.t!==flt){const p=o.poly;g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length;i++)g.lineTo(...p[i]);g.closePath();g.fill()}}if(sel)drawLot(sel,true)}
+ window.__pick=o=>pick2(o);function pick2(o){sel=o;cur=o;draw();panel(o);setLay(o.t,o);const j=$("#jump");j.innerHTML=`${esc(o.code)} · Xem thông tin & layout<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>`;j.hidden=false;
+  if(parent!==window)parent.postMessage({pick:{t:o.t,code:o.code,area:o.area}},"*")}
+ function toLot(e){const r=cv.getBoundingClientRect(),k=Math.min(r.width/cv.width,r.height/cv.height),ox=r.left+(r.width-cv.width*k)/2,oy=r.top+(r.height-cv.height*k)/2;
+  const x=X0+(e.clientX-ox)/k/PX,y=Y0+(e.clientY-oy)/k/PX;return lots.find(o=>(!flt||o.t===flt)&&inPoly(x,y,o.poly))}
+ cv.addEventListener("click",e=>{const o=toLot(e);if(o)pick2(o)});
+ cv.addEventListener("mousemove",e=>{const o=toLot(e);cv.style.cursor=o?"pointer":"default";if(o){const r=stage.getBoundingClientRect();tip.innerHTML=`${esc(o.code)} <span>· ${T[o.t].n} · ${fmt(o.area)} m²</span>`;tip.style.left=Math.min(e.clientX-r.left+14,r.width-260)+"px";tip.style.top=Math.max(8,e.clientY-r.top-38)+"px";tip.classList.add("on")}else tip.classList.remove("on")});
+ cv.addEventListener("mouseleave",()=>tip.classList.remove("on"));
+ function filter(k){flt=k||null;document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",(c.dataset.k||"")===(k||"")));draw()}
+ addEventListener("message",e=>{const d=e.data||{};if(d.filter!==undefined)filter(d.filter)});
+ $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)filter(b.dataset.k===(flt||"")&&flt?"":b.dataset.k)});
+ $("#home").onclick=()=>filter("");
+ $("#find").addEventListener("submit",e=>{e.preventDefault();const v=$("#q").value.trim().toUpperCase().replace(/[\s-]+/g,"");const o=lots.find(l=>l.code.replace(/-/g,"")===v);if(o){if(flt&&o.t!==flt)filter("");pick2(o)}else{$("#q").value="";$("#q").placeholder="Không thấy mã này"}});
+ draw();window.__booted=1;if(window.__q.filter!==undefined)filter(window.__q.filter);
+}
+{const o=lots.find(o=>o.code==="TN-54");panel(o);setLay("tt",o)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b){const o=lots.find(l=>l.code===b.dataset.goto);if(o&&window.__pick)window.__pick(o,true)}
+ const sh=e.target.closest("[data-share-unit]");if(sh&&parent!==window)parent.postMessage({shareUnit:sh.dataset.shareUnit},"*")});
+addEventListener("message",e=>{const d=e.data||{};if(d.select){const o=lots.find(l=>l.code===String(d.select).toUpperCase());if(!o)return;const run=()=>window.__pick?window.__pick(o,true):setTimeout(run,300);run()}});
+if(document.body.dataset.part!=="map"){
+ const need=["700 12px \"Be Vietnam Pro\"","500 12px \"Be Vietnam Pro\""];
+ const three=loadThree();
+ (document.fonts?Promise.all(need.map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()).then(()=>{
+  ground();if(window.__cur0)mini(window.__cur0);const pv=document.createElement("div");pv.id="pv";pv.className="pv";cv.removeAttribute("style");pv.appendChild(cv);stage.insertBefore(pv,$("#gl"));
+  return three}).then(boot)}
+}
+</script>
+</body>
+</html>

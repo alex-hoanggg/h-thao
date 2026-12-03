@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Công cụ báo giá — Báo giá tạm tính</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/baoGia-CLNQ_Sqt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/baoGia-CCDGJe9n.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark"><img id="brandMarkImg" alt="Palm River City"></div>
+      <div>
+        <h1 data-i18n="appTitle">Công cụ báo giá</h1>
+        <p data-i18n="appSubtitle">Cập nhật theo chính sách bán hàng hiện hành</p>
+      </div>
+    </div>
+    <div class="project-tabs no-print" id="projectTabs" role="tablist">
+      <button type="button" role="tab" data-project="palm" class="active">Palm River</button>
+      <button type="button" role="tab" data-project="eco">Rừng Hồng · Eco Retreat</button>
+    </div>
+    <div class="topbar-right no-print">
+      <div class="lang-toggle">
+        <button id="langVi" class="active">VI</button>
+        <button id="langEn">EN</button>
+      </div>
+      <div class="stamp" data-i18n="stamp">Nội bộ · Tư vấn viên</div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- ============ FORM COLUMN ============ -->
+    <div class="form-col no-print">
+
+      <div class="card">
+        <div class="card-head"><span class="card-num">1</span><h2 data-i18n="s1Title">Khách hàng &amp; tư vấn viên</h2></div>
+        <div class="row2">
+          <div class="field"><label data-i18n="custNameLabel">Tên khách hàng</label><input type="text" id="custName" data-i18n-ph="custNamePh" placeholder="Nguyễn Văn A"></div>
+          <div class="field"><label data-i18n="custPhoneLabel">Số điện thoại</label><input type="text" id="custPhone" data-i18n-ph="custPhonePh" placeholder="09xx xxx xxx"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label data-i18n="custEmailLabel">Email</label><input type="text" id="custEmail" data-i18n-ph="custEmailPh" placeholder="ten@email.com"></div>
+          <div class="field"><label data-i18n="advisorLabel">Nhân viên tư vấn</label><input type="text" id="advisorName" value="Huỳnh Thảo"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label data-i18n="advisorPhoneLabel">Hotline / Zalo tư vấn viên</label><input type="text" id="advisorPhone" value="0949.6666.41"></div>
+          <div class="field"><label data-i18n="quoteDateLabel">Ngày báo giá</label><input type="date" id="quoteDate"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-num">2</span><h2 data-i18n="s2Title">Thông tin căn hộ</h2></div>
+        <div class="row2">
+          <div class="field"><label data-i18n="unitCodeLabel">Mã căn</label><input type="text" id="unitCode" data-i18n-ph="unitCodePh" placeholder="VD: A-12.03"></div>
+          <div class="field"><label data-i18n="unitTypeLabel">Loại sản phẩm</label>
+            <select id="unitType"></select>
+            <div class="subfield" id="unitTypeCustomWrap" style="display:none;"><input type="text" id="unitTypeCustom" data-i18n-ph="unitTypeCustomPh" placeholder="Nhập loại sản phẩm"></div>
+          </div>
+        </div>
+        <div class="hint row-hint" id="unitTypeHint" data-only="eco" style="display:none;"></div>
+        <div class="row2">
+          <div class="field"><label data-i18n="towerLabel">Tháp</label>
+            <select id="tower"></select>
+            <div class="subfield" id="towerCustomWrap" style="display:none;"><input type="text" id="towerCustom" data-i18n-ph="towerCustomPh" placeholder="Nhập tên tháp"></div>
+          </div>
+          <div class="field" data-only="palm"><label data-i18n="floorLabel">Tầng</label>
+            <input type="text" id="floorNo" list="floorOptions" data-i18n-ph="floorPh" placeholder="VD: 12">
+            <datalist id="floorOptions"></datalist>
+          </div>
+          <div class="field" data-only="eco" style="display:none;"><label data-i18n="unitKindLabel">Loại căn</label>
+            <select id="unitKind"></select>
+            <div class="subfield" id="unitKindCustomWrap" style="display:none;"><input type="text" id="unitKindCustom" data-i18n-ph="unitKindCustomPh" placeholder="Nhập loại căn"></div>
+          </div>
+        </div>
+        <div class="row3">
+          <div class="field"><label data-i18n="directionLabel">Hướng</label>
+            <select id="direction"></select>
+          </div>
+          <div class="field"><label data-i18n="areaWallLabel">DT tim tường (m²)</label><input type="number" id="areaWall" value="84.9" step="0.1"></div>
+          <div class="field"><label data-i18n="areaUsedLabel">DT sử dụng (m²)</label><input type="number" id="areaUsed" value="75.8" step="0.1"></div>
+        </div>
+        <div class="field"><label data-i18n="priceModeLabel">Cách nhập giá</label><select id="priceMode"></select></div>
+        <div class="field"><label id="unitPriceLabelEl">Đơn giá có VAT/m² (đ)</label><input type="number" id="unitPrice" value="168000000" step="100000"><div class="money-hint" id="mhUnitPrice"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-num">3</span><h2 data-i18n="s3Title">Phương thức thanh toán</h2></div>
+        <div class="policy-grid" id="policyGrid"></div>
+        <div class="collapse-body" id="httcMonthsWrap" style="margin-top:14px;">
+          <div class="field"><label data-i18n="httcMonthsLabel">Số tháng hỗ trợ tài chính</label>
+            <select id="httcMonths"></select>
+            <div class="subfield" id="httcMonthsCustomWrap" style="display:none;"><input type="number" id="httcMonthsCustom" value="36" step="1"></div>
+          </div>
+          <div class="field"><label data-i18n="httcLoanRatioLabel">Tỷ lệ vay ngân hàng (%)</label>
+            <input type="number" id="httcLoanRatio" value="75" step="1">
+          </div>
+          <div class="assumption-note" data-i18n="httcMonthsNote">Số tháng và tỷ lệ vay này sẽ tự đồng bộ với mục Thời gian hỗ trợ lãi suất (HTLS) và Tỷ lệ vay / giá trị TS ở phần Ước tính vay ngân hàng bên dưới.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-num">4</span><h2 data-i18n="s4Title">Ưu đãi &amp; lịch thanh toán</h2></div>
+        <div class="row2">
+          <div class="field"><label data-i18n="depositDateLabel">Ngày đặt cọc</label><input type="date" id="depositDate"></div>
+          <div class="field"><label data-i18n="depositAmountLabel">Số tiền đặt cọc (đ)</label><input type="number" id="depositAmount" value="100000000" step="1000000"></div>
+        </div>
+        <div class="money-hint row-hint" id="mhDeposit"></div>
+        <div class="field">
+          <label data-i18n="handoverLabel">Quý dự kiến bàn giao</label>
+          <div class="row2">
+            <select id="handoverQ"></select>
+            <select id="handoverYear"></select>
+          </div>
+        </div>
+        <div class="field" data-only="palm">
+          <label data-i18n="earlyBirdFieldLabel">Early Bird (%)</label>
+          <input type="number" id="earlyBirdPct" value="1" step="0.1">
+          <div class="badge-auto" id="earlyBirdBadge" style="cursor:pointer;" title="Bấm để áp dụng giá trị tự động">● —</div>
+        </div>
+        <div class="field" data-only="eco" style="display:none;">
+          <label data-i18n="giftLabel">Quà tặng khu vườn hoa hồng — trừ vào giá (đ)</label>
+          <input type="number" id="giftAmount" value="0" step="1000000"><div class="money-hint" id="mhGift"></div>
+          <div class="badge-auto" id="giftBadge" style="cursor:pointer;" title="Bấm để áp dụng giá trị tự động">● —</div>
+        </div>
+        <div class="row2">
+          <div class="field"><label data-i18n="wholesaleLabel">Ưu đãi mua sỉ (%)</label><input type="number" id="wholesalePct" value="0" step="0.1"></div>
+          <div class="field"><label data-i18n="loyaltyLabel">Ưu đãi khách hàng thân thiết (%)</label><input type="number" id="loyaltyPct" value="0" step="0.1"></div>
+        </div>
+        <div class="badge-auto" id="loyaltyBadge" data-only="eco" style="display:none;cursor:pointer;margin:-4px 0 13px;">● —</div>
+        <div class="field"><label data-i18n="notesLabel">Ghi chú thêm cho khách (tuỳ chọn)</label><textarea id="notes" data-i18n-ph="notesPh" placeholder="Ghi chú hiển thị trên báo giá..."></textarea></div>
+
+        <hr style="border:none;border-top:1px solid var(--line); margin:16px 0;">
+        <div class="switch-row">
+          <span class="switch-label" data-i18n="maintToggleLabel">Phí bảo trì</span>
+          <div class="switch" id="maintSwitch"></div>
+        </div>
+        <div class="collapse-body" id="maintBody">
+          <div class="row2">
+            <div class="field"><label data-i18n="maintModeLabel">Cách tính</label>
+              <select id="maintMode">
+                <option value="pct" data-i18n="maintModePct">Theo % giá bán sau chiết khấu</option>
+                <option value="amount" data-i18n="maintModeAmount">Số tiền cố định</option>
+              </select>
+            </div>
+            <div class="field"><label id="maintValueLabel" data-i18n="maintValueLabelPct">Giá trị (%)</label><input type="number" id="maintValue" value="2" step="0.1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="stageOverrideCard" style="display:none;">
+        <div class="card-head"><span class="card-num">5</span><h2 data-i18n="s5bTitle">Điều chỉnh từng đợt thanh toán</h2></div>
+        <div id="stageOverrideList"></div>
+        <div class="assumption-note" data-i18n="stageOverrideNote">Mặc định tính theo chính sách đã chọn ở Mục 3. Có thể đổi riêng từng đợt sang % hoặc số tiền cố định khác — bảng tính sẽ cập nhật đúng theo số đã sửa.</div>
+      </div>
+
+      <div class="card">
+        <div class="switch-row">
+          <h2 style="font-size:15.5px;font-weight:600;color:var(--teal-deep);"><span class="card-num" style="margin-right:10px;">6</span><span data-i18n="s5Title">Ước tính vay ngân hàng</span></h2>
+          <div class="switch" id="loanSwitch"></div>
+        </div>
+        <div class="collapse-body" id="loanBody">
+          <div class="row2">
+            <div class="field"><label data-i18n="loanRatioLabel">Tỷ lệ vay / giá trị TS (%)</label><input type="number" id="loanRatio" value="75" step="1"></div>
+            <div class="field"><label data-i18n="loanTermLabel">Thời gian vay</label>
+              <div class="row2">
+                <input type="number" id="loanTermValue" value="25" step="1">
+                <select id="loanTermUnit">
+                  <option value="year" selected data-i18n="unitYear">Năm</option>
+                  <option value="month" data-i18n="unitMonth">Tháng</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label data-i18n="htlsMonthsLabel">Thời gian hỗ trợ lãi suất — HTLS</label>
+              <select id="htlsMonths"></select>
+              <div class="subfield" id="htlsCustomWrap" style="display:none;"><input type="number" id="htlsCustom" value="24" step="1"></div>
+            </div>
+            <div class="field"><label data-i18n="promoRateLabel">Lãi suất trong HTLS (%/năm)</label><input type="number" id="promoRate" value="0" step="0.1"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label data-i18n="postHtlsRateLabel">Lãi suất sau HTLS, 12 tháng kế (%/năm)</label><input type="number" id="postHtlsRate" value="8" step="0.1"></div>
+            <div class="field"><label data-i18n="postIncentiveRateLabel">Lãi suất sau ưu đãi (%/năm)</label><input type="number" id="postIncentiveRate" value="10.6" step="0.1"></div>
+          </div>
+          <div class="assumption-note" data-i18n="loanAssumptionNote">Giả định: ngân hàng giải ngân theo tiến độ, tương ứng mốc ký HĐMB và bàn giao. Không tính gốc/lãi trong thời gian HTLS. Số liệu tham khảo — vui lòng đối chiếu chính sách vay thực tế của ngân hàng liên kết.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ PREVIEW COLUMN ============ -->
+    <div class="preview-wrap">
+      <div class="preview-actions no-print">
+        <button class="btn primary" id="pdfBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg><span data-i18n="pdfBtn">Xuất &amp; Chia sẻ PDF</span></button>
+        <button class="btn" id="jpegBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="jpegBtn">Xuất &amp; Chia sẻ JPEG</span></button>
+        <button class="btn danger" id="resetBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg><span data-i18n="resetBtn">Xoá dữ liệu nhập</span></button>
+      </div>
+
+      <div id="quote-doc">
+        <div class="doc-head">
+          <div class="title">
+            <img class="doc-logo" id="docLogoImg" alt="Palm River City">
+            <div>
+              <h2 data-i18n="docHeading">Bảng báo giá</h2>
+              <p id="pPolicyName" class="policy-name">—</p>
+              <p id="pPolicyDesc" class="policy-desc">—</p>
+            </div>
+          </div>
+          <div class="qmeta">
+            <b id="pDate">—</b>
+            <span data-i18n="quoteDateMeta">Ngày báo giá</span>
+            <span class="draft" data-i18n="docSubtitle">Báo giá tạm tính</span>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-block">
+            <h3 data-i18n="infoCustomer">Khách hàng</h3>
+            <div class="kv"><span data-i18n="kvFullName">Họ tên</span><span id="pCustName">—</span></div>
+            <div class="kv"><span data-i18n="kvPhone">Điện thoại</span><span id="pCustPhone">—</span></div>
+            <div class="kv"><span data-i18n="kvEmail">Email</span><span id="pCustEmail">—</span></div>
+            <div class="kv"><span data-i18n="kvAdvisor">Tư vấn viên</span><span id="pAdvisor">—</span></div>
+          </div>
+          <div class="info-block">
+            <h3 data-i18n="infoUnit">Căn hộ</h3>
+            <div class="kv"><span data-i18n="kvUnitType">Mã căn · Loại</span><span id="pUnit">—</span></div>
+            <div class="kv"><span data-i18n="kvTower">Tháp</span><span id="pTower">—</span></div>
+            <div class="kv"><span data-i18n="kvDirFloor">Hướng · Tầng</span><span id="pDirFloor">—</span></div>
+            <div class="kv"><span data-i18n="kvArea">DT tim tường / sử dụng</span><span id="pArea">—</span></div>
+          </div>
+        </div>
+
+        <div class="hero-wrap">
+          <div class="hero-price">
+            <div class="l" data-i18n="lineFinalPrice">Giá bán có VAT sau chiết khấu</div>
+            <div class="hp-v" id="cFinalPrice">—</div>
+          </div>
+          <div class="fact-row">
+            <div class="fact"><div class="l" data-i18n="unitPriceStripLabel">Đơn giá có VAT / m²</div><div class="v" id="pUnitPrice">—</div></div>
+            <div class="fact"><div class="l" data-i18n="cardTotalVAT">Tổng giá bán (gồm VAT)</div><div class="v" id="cTotalVAT">—</div></div>
+            <div class="fact"><div class="l" data-i18n="cardNetBeforeVAT">Giá HĐMB (Chưa VAT)</div><div class="v" id="cNetBeforeVAT">—</div></div>
+            <div class="fact save"><div class="l" data-i18n="cardTotalDiscount">Tổng ưu đãi bán hàng</div><div class="v" id="cTotalDiscount">—</div></div>
+          </div>
+        </div>
+
+        <div class="section-title" data-i18n="priceSectionTitle">Giá bán &amp; ưu đãi</div>
+        <div class="price-summary">
+          <div class="line"><span data-i18n="lineTotalVAT">Tổng giá bán (gồm VAT)</span><span id="sTotalVAT">—</span></div>
+          <div class="line"><span data-i18n="lineNetBeforeVAT">Giá HĐMB (Chưa VAT)</span><span id="sNetBeforeVAT">—</span></div>
+          <div class="line discount"><span id="policyLabel">Ưu đãi lịch thanh toán</span><span id="sPolicyDisc">—</span></div>
+          <div class="line discount" data-only="palm"><span id="earlyBirdLineLabel">Early Bird</span><span id="sEarlyDisc">—</span></div>
+          <div class="line discount"><span data-i18n="lineWholesale">Ưu đãi mua sỉ</span><span id="sWholesaleDisc">—</span></div>
+          <div class="line discount"><span data-i18n="lineLoyalty">Ưu đãi khách hàng thân thiết</span><span id="sLoyaltyDisc">—</span></div>
+          <div class="line discount" data-only="eco" style="display:none;"><span data-i18n="lineGift">Quà tặng khu vườn hoa hồng (trừ vào giá bán)</span><span id="sGift">—</span></div>
+          <div class="line total"><span data-i18n="lineFinalPrice">Giá bán có VAT sau chiết khấu</span><span id="sFinalPrice">—</span></div>
+        </div>
+
+        <div class="section-title" id="schedTitle" data-i18n="schedTitle">Lịch thanh toán chi tiết</div>
+        <div class="pay-bar-wrap" id="payBarWrap"><p class="pay-bar-cap" data-i18n="payBarCap">Tiến độ thanh toán (% tổng giá trị)</p><div class="pay-bar" id="payBar"></div></div>
+        <table class="sched">
+          <thead><tr id="schedHead"></tr></thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+        <div class="assumption-note" id="maintNote"></div>
+
+        <div id="loanSection" style="display:none;">
+          <div class="section-title" data-i18n="s5Title">Ước tính vay ngân hàng</div>
+          <div class="loan-summary-grid">
+            <div class="loan-stat"><div class="l" data-i18n="lvLoanAmount">Số tiền vay</div><div class="v" id="lvLoanAmount">—</div></div>
+            <div class="loan-stat"><div class="l" data-i18n="lvRatio">Tỷ lệ vay / TS</div><div class="v" id="lvRatio">—</div></div>
+            <div class="loan-stat"><div class="l" data-i18n="lvHtlsPay">Trả góp trong HTLS</div><div class="v" id="lvHtlsPay">—</div></div>
+            <div class="loan-stat"><div class="l" data-i18n="lvFirstPay">Trả góp tháng đầu sau HTLS</div><div class="v" id="lvFirstPay">—</div></div>
+            <div class="loan-stat"><div class="l" data-i18n="lvLaterPay">Trả góp khi sang lãi sau ưu đãi</div><div class="v" id="lvLaterPay">—</div></div>
+            <div class="loan-stat"><div class="l" data-i18n="lvTotalInterest">Tổng lãi vay ước tính (trọn kỳ)</div><div class="v" id="lvTotalInterest">—</div></div>
+          </div>
+          <table class="sched" id="loanYearTable">
+            <thead><tr>
+              <th data-i18n="lyYear">Năm</th>
+              <th style="text-align:right" data-i18n="lyMonthly">Trả mỗi tháng (TB)</th>
+              <th style="text-align:right" data-i18n="lyYearTotal">Tổng cả năm</th>
+              <th style="text-align:right" data-i18n="lyBalance">Dư nợ cuối năm</th>
+            </tr></thead>
+            <tbody id="loanYearBody"></tbody>
+          </table>
+          <div class="assumption-note" data-i18n="loanYearNote">Số tiền trả mỗi tháng có thể giảm dần nhẹ trong năm do lãi tính trên dư nợ giảm dần theo thời gian; số liệu trong bảng là mức trung bình mỗi năm.</div>
+        </div>
+
+        <div class="doc-note" id="noteBox" style="display:none;"></div>
+        <div class="doc-note" data-i18n="footerDisclaimer">Bảng báo giá mang tính chất tham khảo, được lập theo chính sách bán hàng hiện hành và có thể được điều chỉnh theo thời điểm giao dịch thực tế. Thông tin chính thức sẽ căn cứ theo Hợp đồng mua bán và bảng giá công bố của Chủ đầu tư. Các khoản ưu đãi (nếu có) được quy đổi bằng tiền mặt; Quý khách nhận ưu đãi có trách nhiệm thực hiện nghĩa vụ thuế thu nhập cá nhân theo quy định pháp luật hiện hành.</div>
+
+        <div class="contact-card">
+          <div class="contact-info">
+            <div class="contact-title" data-i18n="contactTitle">Chuyên viên tư vấn</div>
+            <div class="contact-name" id="ccAdvisorName">Huỳnh Thảo</div>
+            <div class="contact-hotline"><span data-i18n="contactHotline">Hotline</span>: <span id="ccAdvisorPhone">0949.6666.41</span></div>
+            <div class="contact-scan" data-i18n="contactScan">Quét mã để chat Zalo</div>
+          </div>
+          <div class="contact-qr" id="advisorQR"></div>
+        </div>
+      </div>
+
+      <footer class="credit no-print" data-i18n="footerCredit">HG Aviation · Công cụ nội bộ, không dùng thay thế bảng giá chính thức của CĐT</footer>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</body>
+</html>
